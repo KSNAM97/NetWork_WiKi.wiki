@@ -6,36 +6,65 @@
 
 특정 포트에 **허용되는 MAC Address를 제한**하여 무단 접속 방지
 
-### 설정
+### 설정 순서
 
 ```
 SW(config)# interface fastethernet 0/1
 SW(config-if)# switchport mode access
-SW(config-if)# switchport port-security                              ← Port Security 활성화
-SW(config-if)# switchport port-security maximum [최대 MAC 수]       ← 기본값 1
-SW(config-if)# switchport port-security mac-address [MAC]           ← 정적 MAC 등록
-SW(config-if)# switchport port-security mac-address sticky          ← 동적 학습 후 자동 저장
-SW(config-if)# switchport port-security violation [모드]
+SW(config-if)# switchport port-security maximum 1          ← 최대 MAC 수 (기본 1)
+SW(config-if)# switchport port-security mac-address [MAC]  ← 정적 MAC 등록
+SW(config-if)# switchport port-security violation shutdown  ← 위반 시 동작
+SW(config-if)# switchport port-security                    ← 마지막에 활성화
 ```
 
 ### Violation 모드
 
-| 모드 | 동작 | 카운터 | 포트 상태 |
-|------|------|--------|-----------|
+| 모드 | 동작 | 카운터 증가 | 포트 상태 |
+|------|------|------------|-----------|
 | **protect** | 위반 트래픽만 차단 | X | 유지 |
 | **restrict** | 위반 트래픽 차단 + 로그 | O | 유지 |
-| **shutdown** | 포트 비활성화 (err-disable) | O | err-disable |
+| **shutdown** | 포트 err-disable 전환 | O | err-disable |
 
-> 기본값: **shutdown**
+### 실습 예시
 
-### err-disable 복구
+```
+SW1(config)# interface fastethernet 0/1
+SW1(config-if)# switchport mode access
+SW1(config-if)# switchport port-security maximum 1
+SW1(config-if)# switchport port-security mac-address 00D0.BC6D.42E3
+SW1(config-if)# switchport port-security violation shutdown
+SW1(config-if)# switchport port-security
+```
+
+### 확인
+
+```
+SW# show port-security
+Secure Port  MaxSecureAddr  CurrentAddr  SecurityViolation  Security Action
+             (Count)        (Count)      (Count)
+-----------------------------------------------------------------------
+      Fa0/1       1              1               0           Shutdown
+      Fa0/2       1              1               0           Shutdown
+
+SW# show port-security interface fastEthernet 0/1
+Port Security       : Enabled
+Port Status         : Secure-up
+Violation Mode      : Shutdown
+Maximum MAC Addresses: 1
+Total MAC Addresses : 1
+Configured MAC Addresses: 1
+Last Source Address : 00D0.BC6D.42E3:1
+Security Violation Count: 0
+```
+
+### err-disable 해제
 
 ```
 SW(config-if)# shutdown
 SW(config-if)# no shutdown
 ```
 
-또는 자동 복구 설정:
+자동 복구 설정:
 ```
 SW(config)# errdisable recovery cause psecure-violation
 SW(config)# errdisable recovery interval 300
@@ -43,74 +72,158 @@ SW(config)# errdisable recovery interval 300
 
 ---
 
-## DHCP Snooping
+## Port Security Sticky
 
-비인가 DHCP 서버의 응답을 차단하여 **DHCP 스푸핑 공격 방지**
+관리자가 MAC을 직접 입력하지 않아도 **처음 연결된 장비의 MAC을 자동으로 학습 후 고정**
 
 ```
-SW(config)# ip dhcp snooping
-SW(config)# ip dhcp snooping vlan 10,20
-
-# 신뢰할 수 있는 포트 (DHCP 서버 방향)
-SW(config-if)# ip dhcp snooping trust
-
-# 신뢰할 수 없는 포트 (기본값) — Rate 제한 적용
-SW(config-if)# ip dhcp snooping limit rate 10
+SW(config)# interface fastethernet 0/1
+SW(config-if)# switchport mode access
+SW(config-if)# switchport port-security maximum 1
+SW(config-if)# switchport port-security mac-address sticky   ← 자동 학습 후 저장
+SW(config-if)# switchport port-security violation restrict
+SW(config-if)# switchport port-security
 ```
 
-| 포트 타입 | 설명 |
+> `show port-security address` — Sticky로 학습된 MAC 확인 가능
+
+---
+
+## Storm Control
+
+포트로 유입되는 **Broadcast/Multicast/Unicast 트래픽의 임계치**를 설정하여 네트워크 폭풍 방지
+
+### CPU 소모율 기반
+
+```
+SW(config-if)# storm-control broadcast level 30        ← 30% 초과 시 차단
+SW(config-if)# storm-control broadcast level 30 20    ← 30% 초과 시 차단, 20% 이하 시 복구
+```
+
+### PPS(초당 패킷 수) 기반
+
+```
+SW(config-if)# storm-control broadcast level pps 300 100
+```
+← 초당 300개 초과 시 차단, 100개 이하 시 복구
+
+### 트래픽 초과 시 포트 err-disable
+
+```
+SW(config-if)# storm-control broadcast level 30
+SW(config-if)# storm-control action shutdown
+```
+
+### err-disable 자동 복구
+
+```
+SW(config)# errdisable recovery cause storm-control
+SW(config)# errdisable recovery interval 60
+```
+
+### 확인
+
+```
+SW# show storm-control broadcast
+Interface   Filter State  Upper     Lower    Current
+-----------+-------------+---------+---------+-------
+Fa0/1       Forwarding    30.00%    20.00%   0.00%
+```
+
+---
+
+## SPAN (Switched Port Analyzer)
+
+특정 포트의 트래픽을 **모니터링 장비로 복사**하는 기능 (Mirroring)
+
+### Local SPAN
+
+모니터링 장비와 감시 대상이 **같은 스위치**에 연결된 환경
+
+```
+SW(config)# monitor session 1 source interface fastethernet 0/1 both
+SW(config)# monitor session 1 destination interface fastethernet 0/20
+```
+
+| 방향 옵션 | 설명 |
 |-----------|------|
-| **Trusted** | DHCP 서버/업링크 포트 — 모든 DHCP 메시지 허용 |
-| **Untrusted** | 엔드 디바이스 포트 — DHCP Offer/ACK 차단 |
+| `both` | 송수신 모두 복사 |
+| `tx` | 송신만 복사 |
+| `rx` | 수신만 복사 |
 
----
-
-## Dynamic ARP Inspection (DAI)
-
-ARP 스푸핑 공격을 방지 — **DHCP Snooping 바인딩 테이블** 기반 ARP 검증
+### 확인
 
 ```
-SW(config)# ip arp inspection vlan 10,20
-
-# 신뢰할 수 있는 포트
-SW(config-if)# ip arp inspection trust
-```
-
----
-
-## IP Source Guard
-
-패킷의 **출발지 IP를 DHCP Snooping 바인딩 테이블**로 검증 — IP 스푸핑 방지
-
-```
-SW(config-if)# ip verify source
-SW(config-if)# ip verify source port-security     ← MAC도 함께 검증
+SW# show monitor session 1
+Session 1
+----------
+Type            : Local Session
+Source Ports    :
+    Both        : Fa0/1
+Destination Ports: Fa0/20
 ```
 
 ---
 
-## 802.1X (포트 기반 인증)
+### Remote SPAN (RSPAN)
 
-- **AAA 서버(RADIUS)**를 통한 포트 접속 인증
-- 인증 전까지 트래픽 차단
+모니터링 장비와 감시 대상이 **서로 다른 스위치**에 연결된 환경
 
 ```
-SW(config)# aaa new-model
-SW(config)# aaa authentication dot1x default group radius
-SW(config)# dot1x system-auth-control
+                    Fa0/24                Fa0/24
+       SW1 ────────────────────────── SW2
+        │                                │
+       Fa0/1                           Fa0/20
+        │                                │
+      Server                         Monitoring
+```
+
+**SW1 (Source Switch)**
+
+```
+SW1(config)# vlan 999
+SW1(config-vlan)# remote-span
 !
-SW(config-if)# dot1x port-control auto
+SW1(config)# monitor session 1 source interface fastethernet 0/1 both
+SW1(config)# monitor session 1 destination remote vlan 999 reflector-port fastethernet 0/22
+```
+
+> `reflector-port`: 복사 트래픽을 처리할 미사용 포트 — 해당 포트의 CPU를 사용
+
+**SW2 (Destination Switch)**
+
+```
+SW2(config)# vlan 999
+SW2(config-vlan)# remote-span
+!
+SW2(config)# monitor session 1 source remote vlan 999
+SW2(config)# monitor session 1 destination interface fastethernet 0/20
+```
+
+### 확인
+
+```
+SW1# show monitor session 1
+Type            : Remote Source Session
+Source Ports    :
+    Both        : Fa0/1
+Dest RSPAN VLAN : 999
+
+SW2# show monitor session 1
+Type                 : Remote Destination Session
+Source RSPAN VLAN    : 999
+Destination Ports    : Fa0/20
 ```
 
 ---
 
-## 정보 확인
+## 정보 확인 요약
 
 ```
 SW# show port-security
 SW# show port-security address
 SW# show port-security interface fa0/1
-SW# show ip dhcp snooping
-SW# show ip dhcp snooping binding
-SW# show ip arp inspection
+SW# show storm-control broadcast
+SW# show storm-control unicast
+SW# show monitor session 1
 ```
