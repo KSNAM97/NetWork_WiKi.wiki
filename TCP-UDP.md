@@ -63,3 +63,41 @@ IP        | SA: 168.126.63.1  DA: 10.1.62.112
 UDP       | SA: 53            DA: 64489
 DNS       | Response: 223.130.200.236
 ```
+
+---
+
+## IOS XE 16.x / 17.x 관점
+
+### TCP 세션 추적 — NBAR2 (`IOS XE 16.x+`)
+
+IOS XE 16.x부터 NBAR2(Network Based Application Recognition)가 기본 탑재 — 포트 번호 외 **페이로드 패턴**으로 애플리케이션 식별
+
+```
+! 인터페이스별 프로토콜 트래픽 통계
+R# show ip nbar protocol-discovery
+R# show ip nbar protocol-discovery interface GigabitEthernet0/0 stats byte-count top-n 10
+
+! TCP 연결 상태 확인 (IOS XE 동일)
+R# show tcp brief       ! TCP 세션 목록
+R# show tcp statistics  ! 재전송·오류 통계
+```
+
+### QUIC (UDP 443) 인식 (`IOS XE 17.x`)
+
+HTTP/3는 TCP 대신 **UDP 443**을 사용하는 QUIC 기반 — 기존 ACL에서 UDP 443 차단 시 Google 서비스 등에 영향
+
+```
+! IOS XE 17.x — NBAR2로 QUIC 분류
+R# show ip nbar protocol-discovery | include quic
+
+! QUIC 차단 예시 (ACL 적용)
+ip access-list extended BLOCK_QUIC
+ deny udp any any eq 443   ! QUIC 차단 → 클라이언트가 TCP 443(TLS 1.3)으로 폴백
+ permit ip any any
+```
+
+| 버전 | TCP/UDP 관련 변화 |
+|------|----------------|
+| IOS 15.x (Phase 2) | 포트 번호 기반 분류, 기본 ACL |
+| IOS XE 16.x+ | NBAR2 페이로드 분류, DTLS 지원 |
+| IOS XE 17.x | QUIC(UDP 443) NBAR2 인식, TLS 1.3 기본 지원 |

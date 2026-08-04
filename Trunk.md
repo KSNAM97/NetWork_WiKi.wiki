@@ -153,3 +153,60 @@ SW# show dtp interface fa0/24
 | `show interface trunk` | Trunk 포트 전체 목록 및 허용 VLAN |
 | `show interface X trunk` | 해당 포트의 Active/Forwarding VLAN 필터링 결과 |
 | `show dtp interface X` | DTP 비활성화(`nonegotiate`) 적용 여부 |
+
+---
+
+## IOS XE 16.x / 17.x 최신 트렌드
+
+### Trunk 기본 동작 변화 (`IOS XE 16.x+`)
+
+IOS XE 16.x Catalyst 9000 시리즈에서는 **GigabitEthernet/TenGigabitEthernet** 포트가 기본값으로 변경되고, Trunk 협상 방식도 일부 달라짐
+
+```
+! IOS 15.x — FastEthernet 위주, encapsulation 명시 필요
+interface FastEthernet0/24
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+
+! IOS XE 16.x+ Catalyst 9000 — GigabitEthernet, encapsulation 명시 불필요 (dot1q 고정)
+interface GigabitEthernet1/0/24
+ switchport mode trunk
+```
+
+> Catalyst 9000 시리즈는 ISL을 지원하지 않으므로 `switchport trunk encapsulation dot1q` 명령어 자체가 없음
+
+### DTP 자동 비활성화 권장 (`IOS XE 16.x+`)
+
+IOS XE 16.x 보안 가이드라인에서 DTP 자동 협상 비활성화를 기본 정책으로 권장
+
+```
+! 모든 Trunk 포트에 nonegotiate 적용 (IOS XE 보안 권장)
+interface GigabitEthernet1/0/24
+ switchport mode trunk
+ switchport nonegotiate          ! DTP 협상 중단 — VLAN Hopping 방어
+ switchport trunk native vlan 999   ! Native VLAN 변경 (VLAN 1 회피)
+ switchport trunk allowed vlan 10,20,30   ! 필요한 VLAN만 명시 허용
+```
+
+### QinQ (802.1ad) — Double Tagging (`IOS XE 17.x`)
+
+서비스 프로바이더 환경에서 고객 VLAN 태그 위에 Provider 태그를 추가하는 이중 태깅
+
+```
+! IOS XE 17.x — QinQ Tunnel 설정
+interface GigabitEthernet1/0/1
+ switchport access vlan 100        ! 고객 VLAN
+ switchport mode dot1q-tunnel      ! QinQ 터널 모드
+ l2protocol-tunnel cdp             ! L2 프로토콜 터널링
+
+! Provider VLAN 설정 (Uplink)
+interface GigabitEthernet1/0/24
+ switchport mode trunk
+ switchport trunk allowed vlan 100
+```
+
+| 버전 | Trunk 특이사항 |
+|------|--------------|
+| IOS 15.x (Phase 2) | ISL/dot1q 선택, DTP 기본 활성, FastEthernet 위주 |
+| IOS XE 16.x+ | dot1q 고정(ISL 미지원), nonegotiate 권장, GigabitEthernet 기본 |
+| IOS XE 17.x | QinQ(802.1ad) 지원, MACsec Trunk 암호화 가능 |

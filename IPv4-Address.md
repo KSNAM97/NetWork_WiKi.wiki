@@ -82,3 +82,54 @@ Mask: 255.255.255.0   = 11111111.11111111.11111111.00000000
 ─────────────────────────
 255.255.11111 000.00000000 = 255.255.248.0 → /21
 ```
+
+---
+
+## IOS XE 16.x / 17.x 관점
+
+### IPv4 주소 설정 — 인터페이스 문법 변화 없음
+
+IPv4 주소 설정 명령어 자체는 IOS XE 16.x/17.x에서도 동일하게 유지됨
+
+```
+! IOS 15.x / IOS XE 16.x/17.x 동일 문법
+interface GigabitEthernet0/0
+ ip address 192.168.1.1 255.255.255.0
+ no shutdown
+```
+
+### IPv4/IPv6 듀얼스택 (`IOS XE 16.x+`)
+
+IOS XE 16.x부터 IPv6 듀얼스택이 기본 지원 — 엔터프라이즈 설계에서 IPv4와 병행 운영
+
+```
+! 듀얼스택 설정 (IOS XE 16.x+)
+ipv6 unicast-routing                       ! IPv6 라우팅 활성화
+
+interface GigabitEthernet0/0
+ ip address 192.168.1.1 255.255.255.0      ! IPv4
+ ipv6 address 2001:db8:1::1/64            ! IPv6 글로벌 유니캐스트
+ ipv6 address fe80::1 link-local          ! IPv6 링크 로컬
+ no shutdown
+```
+
+### IPAM 연동 — IP 주소 관리 자동화 (`IOS XE 17.x`)
+
+IOS XE 17.x + DNA Center 환경에서 IP 주소를 중앙 IPAM으로 자동 관리
+
+```
+! IP 주소 할당 현황 확인 (IOS XE 동일)
+R# show ip interface brief           ! 인터페이스별 IP 상태
+R# show ip interface GigabitEthernet0/0   ! 상세 정보 (Secondary IP 등)
+
+! Secondary IP (IOS XE 동일)
+interface GigabitEthernet0/0
+ ip address 10.0.0.1 255.255.255.0
+ ip address 172.16.0.1 255.255.255.0 secondary
+```
+
+| 버전 | IP 주소 관련 변화 |
+|------|----------------|
+| IOS 15.x (Phase 2) | Classful/Classless, VLSM, 수동 설정 |
+| IOS XE 16.x+ | 듀얼스택 기본 지원, NETCONF로 IP 설정 자동화 가능 |
+| IOS XE 17.x | DNA Center IPAM 연동, IPv6 SLAAC/DHCPv6 표준화 |
