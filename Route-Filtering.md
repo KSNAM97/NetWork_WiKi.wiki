@@ -86,6 +86,48 @@ R1(config)# router ospf 1
 R1(config-router)# redistribute eigrp 100 subnets route-map REDIST
 ```
 
+### Route-map OR / AND 조건 논리
+
+- **같은 sequence 번호**: match 조건들이 **AND** (모두 일치해야 permit)
+- **다른 sequence 번호**: 각 sequence는 **OR** (하나라도 일치하면 permit)
+
+```
+# 같은 sequence — AND 조건: ACL 10 AND tag 100이 모두 일치해야 permit
+route-map FILTER permit 10
+ match ip address 10
+ match tag 100
+
+# 다른 sequence — OR 조건: ACL 10 OR ACL 20 중 하나라도 일치하면 permit
+route-map FILTER permit 10
+ match ip address 10
+route-map FILTER permit 20
+ match ip address 20
+```
+
+### Route-map Tagging (태그 설정)
+
+재분배 루프 방지 및 경로 식별을 위해 사용
+
+```
+# EIGRP → OSPF 재분배 시 tag 100 부착
+route-map EIGRP_TO_OSPF permit 10
+ match ip address prefix-list EIGRP_ROUTES
+ set tag 100
+
+router ospf 1
+ redistribute eigrp 100 subnets route-map EIGRP_TO_OSPF
+
+# OSPF → EIGRP 재분배 시 tag 100인 경로(OSPF에서 온 경로) 차단 — 루프 방지
+route-map OSPF_TO_EIGRP deny 5
+ match tag 100
+
+route-map OSPF_TO_EIGRP permit 10
+ set tag 200
+
+router eigrp 100
+ redistribute ospf 1 metric 10000 100 255 1 1500 route-map OSPF_TO_EIGRP
+```
+
 ---
 
 ## 필터링 도구 비교
@@ -104,4 +146,59 @@ R1(config-router)# redistribute eigrp 100 subnets route-map REDIST
 R# show ip prefix-list
 R# show route-map
 R# show ip protocols
+```
+
+---
+
+## IOS XE 16.x / 17.x 최신 트렌드
+
+### Route-map 조건 확장 (`IOS XE 16.x+`)
+
+IOS 15.x Phase 2 자료의 Route-map은 `match ip address` / `set metric` 위주.  
+IOS XE 16.x 이상에서는 **BGP Community, Tag, Extcommunity** 등 다양한 match/set 조건 지원.
+
+```
+! IOS XE 16.x — 커뮤니티 기반 필터링 (BGP 연동 시)
+route-map FILTER_COMMUNITY permit 10
+ match community 100             ! BGP Community 100 매칭
+ set local-preference 200
+
+! Tag 기반 필터링 (Redistribute 제어)
+route-map TAG_FILTER permit 10
+ match tag 100                   ! 태그 100인 경로만 허용
+ set metric 1000
+
+route-map TAG_FILTER deny 20     ! 나머지 차단
+```
+
+### Prefix-list 와일드카드 패턴 (`IOS XE 16.x+`)
+
+```
+! IOS 15.x 기존 방식
+ip prefix-list FILTER seq 10 permit 10.0.0.0/8 le 24
+
+! IOS XE 16.x — ge/le 조합으로 정밀 범위 제어
+ip prefix-list EXACT_24 seq 10 permit 0.0.0.0/0 ge 24 le 24   ! /24만 허용
+ip prefix-list SUPERNET seq 10 permit 0.0.0.0/0 le 8           ! /8 이하 슈퍼넷만
+ip prefix-list HOST seq 10 permit 0.0.0.0/0 ge 32              ! 호스트 루트만
+
+! 확인
+R# show ip prefix-list detail     ! 각 항목별 hit count 포함
+R# show route-map                 ! match/set 결과 카운터 확인
+```
+
+### Distribute-list with Route-map (`IOS XE 16.x+`)
+
+IOS 15.x Phase 2 자료에서는 Distribute-list에 ACL만 사용 가능.  
+IOS XE 16.x 이상에서는 **Route-map 직접 연결** 지원.
+
+```
+! IOS XE 16.x — Distribute-list에 Route-map 연결
+router ospf 1
+ distribute-list route-map OSPF_FILTER in   ! 수신 경로 필터링
+
+router eigrp CAMPUS
+ address-family ipv4 unicast autonomous-system 100
+  topology base
+   distribute-list route-map EIGRP_FILTER in
 ```

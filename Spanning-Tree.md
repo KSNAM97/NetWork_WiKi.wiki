@@ -177,3 +177,61 @@ SW# show spanning-tree
 SW# show spanning-tree vlan [번호]
 SW# show spanning-tree summary
 ```
+
+---
+
+## IOS XE 16.x / 17.x 최신 트렌드
+
+### RSTP (802.1w) — IOS XE 기본값 (`IOS XE 16.x+`)
+
+IOS XE 16.x 이상에서는 **RSTP가 기본 STP 모드**. IOS 15.x Phase 2 자료의 Classic STP(802.1d) 대비 수렴 속도 대폭 향상.
+
+| 항목 | Classic STP (IOS 15.x) | RSTP / MSTP (IOS XE 16.x+) |
+|------|------------------------|----------------------------|
+| 수렴 시간 | 30~50초 | **1~2초** |
+| 포트 상태 | Blocking/Listening/Learning/Forwarding | Discarding/Learning/Forwarding |
+| Proposal/Agreement | 없음 | **있음 (빠른 전환)** |
+| 기본 모드 | STP (pvst) | **rapid-pvst** |
+
+```
+! IOS XE 16.x 기본 STP 모드 확인 및 변경
+SW# show spanning-tree summary
+!  Switch is in rapid-pvst mode   ← IOS XE 기본값
+
+! MSTP (802.1s) 설정 — 여러 VLAN을 Instance로 묶어 STP 부하 감소
+SW(config)# spanning-tree mode mst
+
+SW(config)# spanning-tree mst configuration
+SW(config-mst)# name CAMPUS_MST
+SW(config-mst)# revision 1
+SW(config-mst)# instance 1 vlan 10,20,30    ! Instance 1 = VLAN 10,20,30
+SW(config-mst)# instance 2 vlan 40,50,60    ! Instance 2 = VLAN 40,50,60
+
+SW(config)# spanning-tree mst 1 priority 4096   ! Instance 1 Root Bridge
+SW(config)# spanning-tree mst 2 priority 8192   ! Instance 2 Root Bridge
+```
+
+### STP 보호 기술 (`IOS XE 16.x+`)
+
+```
+! BPDU Guard — PortFast 포트에서 BPDU 수신 시 즉시 err-disable
+SW(config)# spanning-tree portfast bpduguard default    ! 전역 적용
+
+! Root Guard — 특정 포트에서 Superior BPDU 수신 시 Root-inconsistent 차단
+SW(config-if)# spanning-tree guard root
+
+! Loop Guard — 단방향 링크 장애로 인한 루프 방지
+SW(config)# spanning-tree loopguard default             ! 전역 적용
+SW(config-if)# spanning-tree guard loop                ! 인터페이스별
+
+! BPDU Filter — BPDU 송수신 완전 차단 (주의: 루프 위험)
+SW(config-if)# spanning-tree bpdufilter enable
+```
+
+```
+! 확인 (IOS XE 16.x+)
+SW# show spanning-tree summary                  ! STP 모드, PortFast/Guard 현황
+SW# show spanning-tree vlan 10 detail           ! 포트별 Role/State 상세
+SW# show spanning-tree inconsistentports        ! Root Guard/Loop Guard 차단 포트
+SW# show spanning-tree mst                      ! MSTP Instance 정보
+```

@@ -82,3 +82,48 @@ SW# show vtp status
 SW# show vtp counters
 SW# show vlan brief
 ```
+
+---
+
+## IOS XE 16.x / 17.x 최신 트렌드
+
+### VTP Version 3 (`IOS XE 16.x+`)
+
+Phase 2 자료까지는 VTPv1/v2가 기준. IOS XE 16.x 이상 Catalyst에서 **VTPv3**가 표준.
+
+| 항목 | VTPv1/v2 (IOS 15.x) | VTPv3 (IOS XE 16.x+) |
+|------|---------------------|----------------------|
+| Primary Server | 개념 없음 (Server 모드면 전파) | **Primary Server 명시 지정** |
+| VLAN 범위 | 1~1005 | **1~4094 (Extended VLAN 포함)** |
+| Private VLAN | 미지원 | **지원** |
+| MST 정보 전파 | 미지원 | **지원** |
+| 패스워드 암호화 | 평문 | **암호화 저장** |
+
+```
+! VTPv3 설정 (IOS XE 16.x+)
+SW(config)# vtp version 3
+SW(config)# vtp domain CISCO_LAB
+SW(config)# vtp password cisco123 hidden    ! 암호화 저장
+
+! Primary Server 지정 — VTPv3는 반드시 Primary Server를 수동 활성화해야 전파
+SW# vtp primary                             ! Privileged mode에서 실행
+! → "This system is becoming primary server for feature vlan" 확인
+
+! Client 스위치
+SW2(config)# vtp version 3
+SW2(config)# vtp mode client
+SW2(config)# vtp domain CISCO_LAB
+SW2(config)# vtp password cisco123 hidden
+```
+
+```
+! 확인 (VTPv3 추가 항목)
+SW# show vtp status
+!  VTP Version capable             : 1 to 3
+!  VTP version running             : 3
+!  VTP Primary Server              : Yes   ← Primary 여부 표시
+SW# show vtp password              ! 암호화된 패스워드 확인
+```
+
+> VTPv3에서는 Primary Server가 아닌 Server 모드 스위치는 VLAN 전파 불가.  
+> IOS 15.x Phase 2 자료의 VTPv2와 Primary Server 개념이 다름 — 혼용 주의.

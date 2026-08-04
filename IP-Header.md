@@ -87,3 +87,61 @@ PC → Web Server (TCP 3-way Handshake)
   SYN-ACK ← seq=0  ack=1
   ACK  → seq=1  ack=1
 ```
+
+---
+
+## IOS XE 16.x / 17.x 관점
+
+> IPv4 Header 구조 자체(RFC 791)는 변경 없음 — IP Header 필드와 크기는 IOS 버전에 무관하게 동일
+
+### IPv6 기본 헤더 비교 (참고)
+
+| 항목 | IPv4 | IPv6 |
+|------|------|------|
+| 헤더 크기 | 20byte (가변) | 40byte (고정) |
+| 주소 길이 | 32bit | 128bit |
+| Fragmentation | 라우터/호스트 모두 가능 | **호스트만** 가능 (DF 항상 ON) |
+| Header Checksum | 있음 | **없음** (상위 계층에서 처리) |
+| TTL 필드 명칭 | TTL | Hop Limit |
+| Protocol 필드 명칭 | Protocol | Next Header |
+
+### IOS XE에서 MTU/단편화 확인
+
+```
+! 인터페이스 MTU 확인 및 변경
+interface GigabitEthernet0/1
+ ip mtu 1500          ! IP MTU (기본 1500)
+
+! Path MTU Discovery 확인
+Router# show ip interface GigabitEthernet0/1
+! → IP MTU: 1500 bytes 항목으로 확인
+
+! DF bit 강제 설정 (터널 인터페이스 등)
+interface Tunnel0
+ ip tcp adjust-mss 1452    ! TCP MSS 조정으로 단편화 방지
+```
+
+### DSCP / QoS 마킹 (IOS XE 17.x)
+
+ToS 필드의 DSCP 값은 IOS XE에서 MQC(Modular QoS CLI)를 통해 마킹
+
+```
+! Class-map으로 트래픽 분류
+class-map match-any VOICE
+ match dscp ef                ! EF = Expedited Forwarding (DSCP 46)
+
+! Policy-map으로 DSCP 마킹
+policy-map MARK_TRAFFIC
+ class VOICE
+  set dscp ef
+
+! 인터페이스에 적용
+interface GigabitEthernet0/1
+ service-policy input MARK_TRAFFIC
+```
+
+| DSCP 값 | 이름 | 용도 |
+|---------|------|------|
+| 46 (101110) | EF (Expedited Forwarding) | VoIP, 실시간 음성 |
+| 34 (100010) | AF41 | 영상 회의 |
+| 0 | BE (Best Effort) | 일반 데이터 |

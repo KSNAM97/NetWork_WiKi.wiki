@@ -64,6 +64,123 @@ R1(config-router)# network 150.1.13.0 0.0.0.255 area 0
 
 ---
 
+## OSPF 5가지 PDU
+
+| PDU | 설명 |
+|-----|------|
+| **Hello** | 이웃 탐색 및 유지 — Neighbor Table 등록, 주기적 교환 |
+| **DBD (Database Description)** | LSDB 요약 교환 — 이웃 간 보유 LSA 목록 비교 |
+| **LSR (Link-State Request)** | DBD 비교 후 자신에게 없는 LSA 요청 |
+| **LSU (Link-State Update)** | LSR 응답 — 요청받은 LSA 전송 |
+| **LSAck (Link-State Acknowledge)** | DBD/LSR/LSU 수신 확인 응답 |
+
+### Hello Packet 필드 (* = 양쪽 일치 필수)
+
+- Area-ID `*`, Hello/Dead Interval `*`, SubnetMask `*`, MTU `*`, Authentication `*`, Stub `*`
+- Router-ID, OSPF Priority, DR/BDR (참조용)
+
+---
+
+## Network Type별 Hello/Dead 타이머 및 DR/BDR
+
+| Network Type | Hello/Dead | DR/BDR | 대표 인터페이스 |
+|-------------|-----------|--------|----------------|
+| Broadcast (BMA) | 10초 / 40초 | 선출 | Ethernet, FastEthernet |
+| Non-Broadcast (NBMA) | 30초 / 120초 | 선출 | Frame-Relay Multipoint |
+| Point-to-Point | 10초 / 40초 | 없음 | PPP, HDLC, Frame-Relay P2P |
+| Point-to-Multipoint | 30초 / 120초 | 없음 | OSPF가 자동 설정하는 환경 |
+
+---
+
+## OSPF Area 구조
+
+### Single Area
+
+- 네트워크 전체를 하나의 Area로 구성
+- Area 번호는 0 ~ 4294967295 중 하나 사용
+
+### Multiple Area
+
+- 두 개 이상의 Area를 사용하는 구조
+- 모든 Area는 **Backbone Area(Area 0)** 에 반드시 연결
+- 동일 Area 내에서만 LSDB 동기화
+- Area 간에는 요약 경로만 교환 → LSA Flooding 범위 최소화
+
+| 라우터 역할 | 설명 |
+|------------|------|
+| **ABR** (Area Border Router) | 두 Area 경계에 위치 — 각 Area의 LSDB를 동기화 |
+| **ASBR** (AS Boundary Router) | 외부 프로토콜(BGP, EIGRP 등)의 경로를 OSPF로 재분배 |
+
+---
+
+## 등가 부하 분산 (Equal-Cost Load Balancing)
+
+- 동일 목적지에 Cost가 같은 경로 여러 개 존재 시 분산
+- 기본 최대 경로: **4개** (IOS 12.2/12.4: 최대 16개)
+
+```
+router ospf 1
+ maximum-paths 8
+```
+
+---
+
+## NBMA 구간 Network Type
+
+OSPF는 인터페이스의 Network Type에 따라 Hello/Dead 타이머와 DR/BDR 선출 여부가 결정됨
+
+| Network Type | Hello/Dead | DR/BDR | 대표 환경 |
+|--------------|-----------|--------|---------|
+| Broadcast (BMA) | 10/40 | 선출함 | Ethernet, FastEthernet |
+| Non Broadcast (NBMA) | 30/120 | 선출함 | F/R Multipoint, NBMA 구간 |
+| Point-to-Point | 10/40 | 선출 안함 | PPP, HDLC, F/R P2P |
+| Point-to-Multipoint | 30/120 | 선출 안함 | OSPF 전용 (NBMA를 논리적 P2P로 변환) |
+
+### NBMA 구간 OSPF 인접성 연결 방법
+
+1. DR/BDR 선출 시: `neighbor` 명령으로 인접 라우터 지정
+2. 두 대 라우터, DR/BDR 없이: Network type을 `point-to-point`로 변경
+3. 세 대 이상, DR/BDR 없이: Network type을 `point-to-multipoint`로 변경
+
+### Point-to-Multipoint 설정 (DR/BDR 선출 안함)
+
+```
+# R1, R2, R3 — Frame-Relay 구간 Sub-interface에 적용
+interface serial 1/0.123
+ ip ospf network point-to-multipoint
+```
+
+> Point-to-Multipoint 설정 시 라우팅 테이블에서 각 Spoke IP가 /32로 표시됨
+
+### NBMA에서 neighbor 명령 사용 (DR/BDR 선출)
+
+Hub 라우터가 DR 역할을 하고, Spoke에서는 Priority를 0으로 설정
+
+```
+# Hub (DR 역할)
+interface serial 1/0.123
+ ip ospf priority 255
+router ospf 1
+ neighbor 13.13.9.1    ! Spoke1 IP
+ neighbor 13.13.9.3    ! Spoke3 IP
+
+# Spoke (DR/BDR 선출 제외)
+interface serial 1/0.123
+ ip ospf priority 0
+```
+
+### Loopback Interface Network Type 변경
+
+Loopback Interface는 기본적으로 LOOPBACK 타입으로 동작하여 /32로 광고됨.
+원래 Subnet Mask로 광고하려면 Network Type을 변경해야 함.
+
+```
+interface loopback 0
+ ip ospf network point-to-point    ! /24 등 실제 마스크로 광고
+```
+
+---
+
 ## OSPF Cost 조정
 
 ```
@@ -79,6 +196,146 @@ Router(config-if)# bandwidth [kbps]
 | Ethernet (10Mbps) | 10 |
 | T1 (1.544Mbps) | 64 |
 | Serial (64kbps) | 1562 |
+
+### 기준 대역폭 변경 (Reference Bandwidth)
+
+기본 기준 대역폭은 100Mbps. GigabitEthernet 환경에서는 GE(1Gbps)와 FE(100Mbps)가 동일한 Cost 1로 계산됨.
+OSPF 도메인 전체에서 동일하게 변경해야 함.
+
+```
+router ospf 1
+ auto-cost reference-bandwidth 1000    ! 1000Mbps(1Gbps) 기준으로 변경
+```
+
+| Interface | 기준 100Mbps 시 Cost | 기준 1000Mbps 시 Cost |
+|-----------|---------------------|----------------------|
+| GigabitEthernet | 1 (부정확) | 1 |
+| FastEthernet | 1 | 10 |
+| Ethernet | 10 | 100 |
+| Serial (1.544Mbps) | 64 | 647 |
+
+---
+
+## LSA 타입 (Link-State Advertisement)
+
+OSPF는 Area 단위로 LSDB(Link-State Database)를 관리하며 LSA 타입별로 정보를 구분
+
+| LSA 타입 | 생성 | 용도 | 전파 범위 | 라우팅 테이블 표기 |
+|----------|------|------|----------|-----------------|
+| Type-1 (Router) | 모든 OSPF 라우터 | 동일 Area 내 링크 정보 | 동일 Area | O |
+| Type-2 (Network) | DR | DR의 Multi-access 네트워크 정보 | DR이 포함된 네트워크 | 표기 없음 |
+| Type-3 (Summary Net) | ABR | 다른 Area 간 업데이트 | ABR이 포함된 Area | O IA |
+| Type-4 (Summary ASBR) | ABR | ASBR의 위치 정보 전파 | ABR이 포함된 Area | 표기 없음 |
+| Type-5 (External) | ASBR | 외부 프로토콜 재분배 정보 | OSPF 전체 도메인 | O E1, O E2 |
+| Type-7 (NSSA External) | NSSA 내 ASBR | NSSA 구간 재분배 (LSA-5 대체) | NSSA Area | O N1, O N2 |
+
+> O E1: 누적 Metric (ASBR까지의 경로 복수개 환경에서 사용)  
+> O E2: 고정 Metric (ASBR까지의 경로 단일 환경에서 사용, 기본값)
+
+```
+! ASBR에서 재분배 시 metric-type 지정
+router ospf 1
+ redistribute eigrp 100 metric-type 1 subnets    ! E1: 누적 Metric
+ redistribute eigrp 100 metric-type 2 subnets    ! E2: 고정 Metric (기본)
+```
+
+### OSPF Database 조회
+
+```
+R# show ip ospf database              ! LSDB 전체 목록
+R# show ip ospf database router       ! LSA Type-1 확인
+R# show ip ospf database network      ! LSA Type-2 확인
+R# show ip ospf database summary      ! LSA Type-3 확인
+R# show ip ospf database asbr-summary ! LSA Type-4 확인
+R# show ip ospf database external     ! LSA Type-5 확인
+R# show ip ospf border-router         ! ABR/ASBR 확인
+```
+
+---
+
+## Stub Area
+
+특정 Area에서 LSA를 차단하여 라우팅 테이블을 간소화하는 기능
+
+| 종류 | LSA 차단 | Default-route | 특징 |
+|------|----------|---------------|------|
+| Stub | ABR이 LSA-4, 5 차단 | 자동 생성 | ASBR이 포함된 Area는 사용 불가 |
+| Totally Stub | ABR이 LSA-3, 4, 5 차단 | 자동 생성 | ASBR이 포함된 Area는 사용 불가 |
+| NSSA | ABR이 LSA-4, 5 차단 | 수동 생성 필요 | ASBR이 포함되어도 사용 가능, Type-7로 재분배 |
+| Totally NSSA | ABR이 LSA-3, 4, 5 차단 | 자동 생성 | NSSA + Totally Stub 결합 |
+
+### Stub Area 설정 조건
+
+- Backbone Area (Area 0)는 Stub 불가
+- Area 내 모든 라우터에서 공통 설정 필요 (인접성 조건)
+- Transit Area (Virtual-link 존재 Area)는 Stub 불가
+- ASBR이 포함된 Area는 Stub 불가 (NSSA는 예외)
+
+### Stub 설정
+
+```
+# ABR + 해당 Area의 모든 라우터에서 설정
+router ospf 1
+ area 14 stub
+```
+
+### Totally Stub 설정
+
+```
+# ABR에서만 no-summary 추가
+router ospf 1
+ area 14 stub no-summary    ! ABR
+
+# Spoke 라우터
+router ospf 1
+ area 14 stub               ! no-summary 없이 설정
+```
+
+### NSSA 설정
+
+```
+# ABR — default-information-originate로 수동 Default-route 생성
+router ospf 1
+ area 14 nssa default-information-originate
+
+# ASBR (NSSA Area 내 재분배 라우터)
+router ospf 1
+ area 14 nssa
+```
+
+### Totally NSSA 설정
+
+```
+# ABR
+router ospf 1
+ area 14 nssa no-summary    ! Default-route 자동 생성
+
+# ASBR
+router ospf 1
+ area 14 nssa
+```
+
+---
+
+## OSPF 경로 요약
+
+### ABR에서 Internal 경로 요약
+
+Area 경계에서 Inter-Area 정보 축약
+
+```
+router ospf 1
+ area 14 range 100.100.0.0 255.255.248.0    ! Area 14의 /24 8개를 하나의 /21로 요약
+```
+
+### ASBR에서 External 경로 요약
+
+재분배된 외부 경로 축약
+
+```
+router ospf 1
+ summary-address 200.200.8.0 255.255.248.0  ! 재분배 시 /24 8개를 /21로 요약
+```
 
 ---
 
@@ -181,6 +438,87 @@ R# show ip protocol
 | `show ip ospf interface` | DR/BDR 역할, Hello/Dead 타이머, Cost |
 | `show ip route ospf` | 실제 라우팅 테이블 반영 여부 확인 |
 | `show ip ospf` | SPF 재계산 횟수 — 불안정 여부 파악 |
+
+---
+
+## IOS XE 16.x / 17.x 최신 트렌드
+
+### OSPFv3 (IPv6) 설정 방식 변경 (`IOS XE 16.x+`)
+
+IOS 15.x까지는 OSPFv3를 인터페이스에 직접 `ipv6 ospf X area Y`로 적용.  
+IOS XE 16.x부터 **Address Family 방식**으로 통합 — IPv4/IPv6를 단일 프로세스로 관리 가능.
+
+```
+! IOS 15.x 방식 (Phase 2 자료)
+ipv6 router ospf 1
+ router-id 1.1.1.1
+interface GigabitEthernet0/1
+ ipv6 ospf 1 area 0
+
+! IOS XE 16.x Address Family 방식 (권장)
+router ospfv3 1
+ address-family ipv4 unicast
+  router-id 1.1.1.1
+ exit-address-family
+ address-family ipv6 unicast
+  router-id 1.1.1.1
+ exit-address-family
+
+interface GigabitEthernet0/1
+ ospfv3 1 ipv4 area 0
+ ospfv3 1 ipv6 area 0
+```
+
+### BFD 연동 (`IOS XE 16.x+`)
+
+OSPF Dead Timer 없이 sub-second 링크 장애 감지
+
+```
+! BFD 활성화
+interface GigabitEthernet0/1
+ bfd interval 300 min_rx 300 multiplier 3
+
+! OSPF 프로세스에 BFD 연동
+router ospf 1
+ bfd all-interfaces          ! 전체 인터페이스 적용
+! 또는 인터페이스별
+interface GigabitEthernet0/1
+ ip ospf bfd
+```
+
+### SHA 인증 (`IOS XE 17.x+`)
+
+IOS 15.x Phase 2 자료는 MD5만 지원. IOS XE 17.x부터 SHA-256/SHA-512 지원.
+
+```
+! Key Chain으로 SHA 인증 (IOS XE 17.x)
+key chain OSPF_KEY
+ key 1
+  key-string OSPF_SECRET
+  cryptographic-algorithm hmac-sha-256
+
+interface GigabitEthernet0/1
+ ip ospf authentication key-chain OSPF_KEY
+```
+
+### OSPF SR-TE (Segment Routing) (`IOS XE 17.x+`)
+
+MPLS 없이 소스 기반 경로 제어 — 데이터센터/WAN 최적화 용도
+
+```
+! Segment Routing 활성화 (IOS XE 17.x)
+router ospf 1
+ segment-routing mpls        ! SR-MPLS 활성화
+ segment-routing forwarding mpls
+
+! Node SID (라우터별 고유 식별자) 설정
+interface Loopback0
+ ip address 1.1.1.1 255.255.255.255
+ ip ospf 1 area 0
+ segment-routing mpls        ! Loopback에 SID 광고
+```
+
+> SR-TE는 IOS XE 17.x + 고급 라이선스(DNA Advantage) 필요. Phase 2 자료 범위 외.
 
 ---
 

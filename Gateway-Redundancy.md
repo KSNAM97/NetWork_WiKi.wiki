@@ -284,3 +284,71 @@ R# show track
 | `show standby` | Track 적용 후 Priority 감소 여부 확인 |
 | `show track` | WAN 장애 감지 여부 (Up→Down 전환) |
 | `show vrrp brief` | Master/Backup 역할, Preempt 활성 여부 |
+
+---
+
+## IOS XE 16.x / 17.x 최신 트렌드
+
+### HSRP v2 + BFD 연동 (`IOS XE 16.x+`)
+
+Track 기반 링크 감지보다 훨씬 빠른 장애 수렴 (sub-second)
+
+```
+! BFD 설정 (인터페이스)
+interface GigabitEthernet0/1
+ bfd interval 300 min_rx 300 multiplier 3   ! 약 900ms 이내 감지
+
+! HSRP v2에 BFD 연동
+interface GigabitEthernet0/1
+ standby version 2
+ standby 1 ip 192.168.10.254
+ standby 1 priority 150
+ standby 1 bfd                             ! BFD로 peer 감지
+```
+
+### VRRP v3 (IPv4 + IPv6 통합) (`IOS XE 16.x+`)
+
+| 항목 | VRRP v2 (IOS 15.x) | VRRP v3 (IOS XE 16.x+) |
+|------|--------------------|------------------------|
+| IPv6 지원 | 별도 구성 | **통합 지원** |
+| 타이머 | 초 단위 | **밀리초 단위** |
+| 인증 | 미지원 (deprecated) | — |
+
+```
+! VRRP v3 설정 (IOS XE 16.x — IPv4/IPv6 통합)
+fhrp version vrrp v3          ! 전역 v3 모드 활성화
+
+interface GigabitEthernet0/1
+ vrrp 1 address-family ipv4
+  address 192.168.10.254 primary
+  priority 150
+  preempt delay minimum 30
+  timers advertise msec 200   ! 200ms 광고 간격 (기본 1초)
+
+ vrrp 2 address-family ipv6
+  address FE80::1 primary
+  address 2001:db8::1
+  priority 150
+```
+
+### Enhanced Object Tracking (`IOS XE 16.x+`)
+
+IP SLA 기반으로 단순 링크 상태가 아닌 **종단간 연결성** 추적 가능
+
+```
+! IP SLA로 인터넷 연결성 테스트 (8.8.8.8로 ICMP)
+ip sla 1
+ icmp-echo 8.8.8.8 source-interface GigabitEthernet0/1
+ frequency 5              ! 5초마다 probe
+ip sla schedule 1 start-time now life forever
+
+! Track 객체 — IP SLA 기반
+track 10 ip sla 1 reachability
+
+! HSRP에 연동
+interface GigabitEthernet0/1
+ standby 1 track 10 decrement 60   ! 인터넷 끊기면 Priority -60
+```
+
+> IOS 15.x Phase 2에서는 `track X interface Y line-protocol`(링크 상태)만 사용.  
+> IOS XE 16.x부터 `ip sla` 기반 종단간 연결성 추적으로 더 정교한 이중화 가능.

@@ -81,3 +81,64 @@ SW1(config-vlan)# name MS-Server
 SW1(config)# vlan 15
 SW1(config-vlan)# name AWS
 ```
+
+---
+
+## IOS XE 16.x / 17.x 최신 트렌드
+
+### VLAN 설정 방식 — 변화 없음, 확인 명령어 강화 (`IOS XE 16.x+`)
+
+기본 VLAN 생성/삭제 문법은 IOS 15.x와 동일. IOS XE 16.x부터 **출력 포맷 개선** 및 **VLAN 필터링** 강화.
+
+```
+! 기본 VLAN 설정 (IOS 15.x와 동일)
+SW(config)# vlan 10
+SW(config-vlan)# name SALES
+
+! IOS XE 16.x+ — 범위 지정 일괄 생성
+SW(config)# vlan 10,20,30           ! 개별 지정
+SW(config)# vlan 100-110            ! 범위 지정
+
+! 확인 — IOS XE 16.x+에서 필터링 옵션 추가
+SW# show vlan brief
+SW# show vlan id 10                 ! 특정 VLAN만 확인
+SW# show vlan name SALES            ! VLAN 이름으로 검색
+```
+
+### Private VLAN (`IOS XE 16.x — Catalyst 기준`)
+
+같은 VLAN 내 호스트 간 통신을 격리하는 기능 — 보안 강화 목적
+
+| PVLAN 타입 | 설명 |
+|-----------|------|
+| **Primary** | 외부 통신용 VLAN |
+| **Isolated** | 포트 간 상호 통신 완전 차단 |
+| **Community** | 같은 Community 내 통신만 허용 |
+
+```
+! Private VLAN 설정 (IOS XE 16.x+)
+! 1단계: Secondary VLAN 생성
+SW(config)# vlan 101
+SW(config-vlan)# private-vlan isolated      ! 격리 VLAN
+
+SW(config)# vlan 102
+SW(config-vlan)# private-vlan community     ! 커뮤니티 VLAN
+
+! 2단계: Primary VLAN과 연결
+SW(config)# vlan 100
+SW(config-vlan)# private-vlan primary
+SW(config-vlan)# private-vlan association 101,102
+
+! 3단계: 포트 타입 지정
+SW(config)# interface GigabitEthernet0/1
+SW(config-if)# switchport mode private-vlan host
+SW(config-if)# switchport private-vlan host-association 100 101   ! Primary 100, Secondary 101
+```
+
+```
+! 확인
+SW# show vlan private-vlan
+SW# show interface GigabitEthernet0/1 switchport
+```
+
+> IOS 15.x Phase 2 자료에는 Private VLAN 미포함. IOS XE 16.x 이상 Catalyst 스위치에서 지원.

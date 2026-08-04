@@ -212,3 +212,67 @@ SW# show interface port-channel 1
 SW# show lacp neighbor
 SW# show pagp neighbor
 ```
+
+---
+
+## IOS XE 16.x / 17.x 최신 트렌드
+
+### LACP 고급 옵션 (`IOS XE 16.x+`)
+
+Phase 2 자료의 기본 LACP 설정에 추가되는 기능들.
+
+```
+! LACP Fast Timer — 링크 장애 감지 속도 향상 (기본 30초 → 1초)
+interface GigabitEthernet1/0/1
+ channel-group 1 mode active
+ lacp rate fast                  ! LACP PDU를 1초마다 전송 (기본 30초)
+
+! LACP System Priority — 어떤 스위치가 협상 주도권을 가질지 결정
+SW(config)# lacp system-priority 100      ! 낮을수록 우선 (기본 32768)
+
+! LACP Port Priority — 같은 번들 내 우선 포트 지정
+interface GigabitEthernet1/0/1
+ lacp port-priority 100          ! 낮을수록 우선 활성 포트
+```
+
+### EtherChannel Load Balancing 방식 (`IOS XE 16.x+`)
+
+```
+! 로드밸런싱 방식 설정 (전역)
+SW(config)# port-channel load-balance src-dst-ip     ! 출발지+목적지 IP 해시
+SW(config)# port-channel load-balance src-dst-mac    ! 출발지+목적지 MAC (기본)
+SW(config)# port-channel load-balance src-dst-port   ! L4 포트 기반 (서버 팜 환경)
+
+! 확인
+SW# show etherchannel load-balance
+SW# test etherchannel load-balance interface po1 ip 192.168.1.1 192.168.2.1
+!  → 위 IP 조합이 어느 멤버 포트로 해시되는지 확인
+```
+
+### L3 EtherChannel (`IOS XE 16.x+`)
+
+Phase 2 자료는 L2 EtherChannel 위주. IOS XE L3 Switch에서는 **라우티드 포트 번들** 가능.
+
+```
+! L3 EtherChannel 설정 (IOS XE 16.x+)
+interface GigabitEthernet1/0/1
+ no switchport                   ! L3 포트 전환
+ channel-group 1 mode active
+
+interface GigabitEthernet1/0/2
+ no switchport
+ channel-group 1 mode active
+
+interface Port-channel1
+ no switchport                   ! Port-channel도 L3 전환
+ ip address 10.1.1.1 255.255.255.252
+ no shutdown
+
+! 확인
+SW# show etherchannel summary
+!  Po1(RU) — R=Layer3, U=in-use
+SW# show interface port-channel 1
+```
+
+> IOS 15.x Phase 2 자료의 EtherChannel은 L2 번들(Trunk/Access) 위주.  
+> IOS XE 16.x L3 Switch에서 L3 EtherChannel은 라우터 링크 집합에 사용.

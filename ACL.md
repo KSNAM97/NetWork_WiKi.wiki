@@ -110,6 +110,136 @@ R(config)# no ip access-list extended ACL
 R(config-if)# no ip access-group ACL in
 ```
 
+### ICMP echo-reply 허용 패턴
+
+외부에서의 ICMP 요청은 차단하되, 내부에서 시작한 ICMP 통신의 응답은 허용하는 패턴
+
+```
+R4(config)# access-list 102 permit icmp any 13.13.4.0 0.0.0.255 echo-reply
+R4(config)# access-list 102 permit icmp any 13.13.14.0 0.0.0.255 echo-reply
+R4(config)# access-list 102 deny icmp any 13.13.4.0 0.0.0.255
+R4(config)# access-list 102 deny icmp any 13.13.14.0 0.0.0.255
+R4(config)# access-list 102 permit ip any any
+!
+R4(config)# interface fastethernet 0/0
+R4(config-if)# ip access-group 102 in
+```
+
+> `echo-reply`: ICMP Type 0 (응답 패킷만 허용). 외부에서 새로 시작하는 ICMP echo(Type 8)는 차단됨.
+
+### IP Fragment 차단
+
+MTU보다 큰 패킷이 분할(Fragment)되어 전송될 때 분할된 패킷을 차단하는 기능
+
+```
+R4(config)# access-list 103 deny icmp any host 13.13.4.4 fragment
+R4(config)# access-list 103 permit ip any any
+!
+R4(config)# interface fastethernet 0/0
+R4(config-if)# ip access-group 103 in
+```
+
+> `fragment` 키워드: 첫 번째 Fragment가 아닌 후속 Fragment 패킷만 차단  
+> IP Fragment DoS 공격 방어에 사용됨
+
+### TCP established / ack — 내부 시작 통신만 허용
+
+```
+# 방법 1: ack 키워드 (ACK 비트가 설정된 패킷만 허용 — SYN만 차단)
+R2(config)# access-list 104 permit tcp any 13.13.12.0 0.0.0.255 ack
+R2(config)# access-list 104 deny tcp any 13.13.12.0 0.0.0.255
+R2(config)# access-list 104 permit ip any any
+
+# 방법 2: established 키워드 (ACK 또는 RST 비트 설정된 패킷만 허용)
+R2(config)# access-list 104 permit tcp any 13.13.12.0 0.0.0.255 established
+R2(config)# access-list 104 deny tcp any 13.13.12.0 0.0.0.255
+R2(config)# access-list 104 permit ip any any
+```
+
+> `established`: TCP 세션 연결 후 응답 트래픽만 허용 (SYN 패킷 차단)
+
+---
+
+## Reflective ACL
+
+내부에서 시작된 세션의 응답 트래픽만 허용하고 외부 시작 트래픽은 차단
+- `established` 키워드와 달리 **TCP/UDP/ICMP 모두** 처리 가능
+- 트래픽 출력 시 State Table이 자동 생성되어 응답 트래픽 허용
+
+### 동작 방식
+
+1. 내부 → 외부 트래픽이 `reflect` 적용된 ACL에 일치하면 임시 ACL 항목 자동 생성
+2. 외부 → 내부 트래픽이 `evaluate`로 임시 ACL과 비교
+3. 내부에서 시작된 통신의 응답이면 허용, 외부에서 새로 시작된 통신은 차단
+
+### 설정 예시
+
+```
+! 내부 → 외부 방향 (out): reflect로 상태 테이블 생성
+ip access-list extended IN-OUT
+ permit tcp any any reflect REFLECTIVE_ACL
+ permit udp any any reflect REFLECTIVE_ACL
+ permit icmp any any reflect REFLECTIVE_ACL
+
+! 외부 → 내부 방향 (in): evaluate로 상태 테이블 검사
+ip access-list extended OUT-IN
+ permit udp any eq 520 any eq 520    ! RIP 허용 (특수 허용 규칙)
+ evaluate REFLECTIVE_ACL             ! 내부에서 시작된 통신의 응답만 허용
+
+! 외부 연결 인터페이스에 적용
+interface serial 1/0.123
+ ip access-group IN-OUT out
+ ip access-group OUT-IN in
+```
+
+### 확인
+
+```
+R# show access-list
+! Reflective ACL 임시 항목 확인:
+! Reflexive IP access list REFLECTIVE_ACL
+!      permit icmp host 13.13.5.5 host 13.13.4.4  (20 matches) (time left 298)
+```
+
+---
+
+## Dynamic ACL (Lock & Key)
+
+외부 사용자가 Telnet으로 **인증**한 후에만 내부 네트워크 접근을 허용하는 기능
+- 인증 후 해당 사용자 IP 주소에 대한 임시 ACL 항목이 자동 추가됨
+- 설정한 timeout 후 임시 항목 자동 삭제
+
+### 설정 예시
+
+```
+! 인증 계정 설정
+username soladmin privilege 15 password solcisco
+username soladmin autocommand access-enable host   ! 인증 후 임시 ACL 자동 생성
+
+line vty 0 4
+ login local
+
+! ACL 설정
+access-list 105 permit udp any eq 520 any eq 520    ! RIP 허용
+access-list 105 permit tcp any host 13.13.3.3 eq 23 ! 인증용 Telnet 허용
+access-list 105 dynamic SOL_DYNAMIC timeout 5 permit ip any 13.13.15.0 0.0.0.255
+!   ↑ timeout 5 = 인증 후 5분간 유지되는 임시 허용 ACL
+
+! 외부 인터페이스에 적용
+interface serial 1/0.123
+ ip access-group 105 in
+```
+
+### 동작 흐름
+
+```
+1. 외부 사용자가 R3의 Telnet(13.13.3.3:23)으로 접속하여 인증
+   → autocommand access-enable host 실행 → Telnet 세션 자동 종료
+2. 사용자 IP 주소를 허용하는 임시 ACL 항목 자동 생성
+3. 이후 해당 IP에서 13.13.15.0/24로의 트래픽 허용
+4. timeout 5분 경과 후 임시 항목 자동 삭제
+```
+
 ---
 
 ## ACL 규칙
@@ -158,9 +288,9 @@ R# show time-range
 
 ---
 
-## IOS XE 최신 트렌드 — Object-Group ACL
+## IOS XE 16.x / 17.x 최신 트렌드 — Object-Group ACL
 
-> 출처: [Cisco IOS XE 17.x Object Groups for ACLs](https://www.cisco.com/c/en/us/td/docs/routers/ios/config/17-x/sec-vpn/b-security-vpn/m_sec_zbf_ogacl-xe.html)  
+> `IOS XE 16.x+` — 출처: [Cisco IOS XE 17.x Object Groups for ACLs](https://www.cisco.com/c/en/us/td/docs/routers/ios/config/17-x/sec-vpn/b-security-vpn/m_sec_zbf_ogacl-xe.html)  
 > 개별 ACE 대신 그룹으로 관리 → 설정 간소화, NVRAM 절약, 가독성 향상
 
 ### Network Object Group (IP 주소 그룹화)
@@ -204,19 +334,73 @@ interface GigabitEthernet 0/1
 
 ## TCP Intercept
 
-SYN Flooding(DoS 공격) 방어 기능
+SYN Flooding(DoS 공격)으로 서버의 TCP 세션이 Half-open 상태로 가득 차는 현상을 방어하는 기능
+
+### 동작 모드 비교
+
+| 모드 | 동작 방식 | 특징 |
+|------|-----------|------|
+| **intercept** | 라우터가 3-way Handshake를 클라이언트 대신 처리 후 서버에 연결 | ACK 미수신 시 30초 후 RST 전송 |
+| **watch** | TCP 세션을 감시하여 30초 내 연결 실패 시 서버에 RST 전송 | 라우터가 직접 관여하지 않음 |
+| **drop** | 1분 내 1100개 불완전 연결 발생 시 순차 삭제 | 공격 중 대응 모드 |
+
+### Intercept Mode 설정 (라우터가 직접 3-way 처리)
 
 ```
-R1(config)# access-list 101 permit tcp any host 10.10.10.1
-!
-R1(config)# ip tcp intercept list 101
-R1(config)# ip tcp intercept mode [intercept | watch]
+! 보호 대상 서버를 ACL로 정의
+ip access-list extended TCP_INTERCEPT
+ permit tcp any host 211.241.228.2   ! 해당 서버로 향하는 TCP 세션 감시
+
+! TCP Intercept 활성화
+ip tcp intercept list TCP_INTERCEPT
+ip tcp intercept mode intercept
+ip tcp intercept connection-timeout 30    ! ACK 대기 시간 (기본 30초)
 ```
 
-| 모드 | 설명 |
-|------|------|
-| **intercept** | Router가 3-way Handshake를 대신 처리 후 서버에 연결 |
-| **watch** | 연결을 감시하다 임계값 초과 시 차단 |
+### Intercept Mode 동작 흐름
+
+```
+[정상 연결]
+Client → SYN → Router (대리 처리)
+Client ← SYN+ACK ← Router
+Client → ACK → Router → Router가 서버와 실제 TCP 연결
+→ Client와 Server 세션 연결
+
+[비정상 연결 — ACK 미수신]
+Client → SYN → Router
+Client ← SYN+ACK ← Router
+(ACK 없음) → 30초 후 RST 전송 → 세션 강제 종료
+```
+
+### Watch Mode 설정 (감시 후 타임아웃 처리)
+
+```
+ip access-list extended TCP_INTERCEPT
+ permit tcp any host 211.241.228.2
+
+ip tcp intercept list TCP_INTERCEPT
+ip tcp intercept mode watch
+ip tcp intercept watch-timeout 30     ! 감시 타임아웃 (기본 30초)
+```
+
+### Debug 출력 예시
+
+```
+R1# debug ip tcp intercept
+
+! 정상 연결 (Intercept Mode)
+INTERCEPT: new connection (13.13.4.4:31458 SYN -> 211.241.228.2:23)
+INTERCEPT(*): (13.13.4.4:31458 <- ACK+SYN 211.241.228.2:23)    ← 라우터 대리 응답
+INTERCEPT: 1st half of connection established
+INTERCEPT(*): (13.13.4.4:31458 SYN -> 211.241.228.2:23)         ← 서버에 재연결
+INTERCEPT: 2nd half of connection established                    ← 완전 연결
+
+! 비정상 연결 (ACK 미수신 → RST)
+INTERCEPT: new connection (13.13.4.4:27460 SYN -> 211.241.228.2:23)
+INTERCEPT(*): SYNRCVD retransmit 1~4                             ← 재전송
+INTERCEPT: SYNRCVD retransmitting too long
+INTERCEPT(*): (13.13.4.4:27460 <- RST 211.241.228.2:23)         ← 강제 종료
+```
 
 ---
 

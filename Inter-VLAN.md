@@ -83,3 +83,48 @@ SW1(config-if)# switchport access vlan 20
 ---
 
 > 💡 **Multi-Layer Switch**를 사용하면 Router 없이 스위치 자체에서 Inter-VLAN 라우팅 가능 → [Multi-Layer Switch](Multi-Layer-Switch) 참고
+
+---
+
+## IOS XE 16.x / 17.x 최신 트렌드
+
+### SVI (Switched Virtual Interface) 방식 — 권장 (`IOS XE 16.x+`)
+
+Phase 2 자료의 **Router-on-a-Stick(Sub-interface)** 방식 대신, L3 스위치 SVI가 현재 표준.
+
+| 방식 | IOS 15.x Phase 2 | IOS XE 16.x+ 권장 |
+|------|-----------------|-------------------|
+| 구성 | Router Sub-interface | L3 Switch SVI |
+| 장비 | Router + Switch 분리 | L3 Switch 단독 |
+| 성능 | Router CPU 처리 | **하드웨어 ASIC 처리** |
+| 확장성 | 제한적 | 우수 |
+
+```
+! IOS XE 16.x L3 Switch SVI 방식 (권장)
+SW(config)# ip routing                          ! L3 라우팅 활성화
+
+SW(config)# interface vlan 10
+SW(config-if)# ip address 192.168.10.1 255.255.255.0
+SW(config-if)# no shutdown
+
+SW(config)# interface vlan 20
+SW(config-if)# ip address 192.168.20.1 255.255.255.0
+SW(config-if)# no shutdown
+
+! 외부 인터넷 연결 — Routed Port (IOS XE L3 Switch)
+SW(config)# interface GigabitEthernet0/1
+SW(config-if)# no switchport               ! L3 포트로 전환
+SW(config-if)# ip address 203.0.113.2 255.255.255.252
+SW(config-if)# no shutdown
+
+SW(config)# ip route 0.0.0.0 0.0.0.0 203.0.113.1   ! Default Route
+```
+
+```
+! 확인
+SW# show ip route                  ! VLAN 간 라우팅 경로 확인
+SW# show interface vlan 10         ! SVI 상태 확인
+SW# show ip interface brief        ! 전체 L3 인터페이스 요약
+```
+
+> Sub-interface 방식은 여전히 동작하지만, IOS XE 16.x 이상 환경에서는 SVI 방식이 성능·확장성·관리 측면에서 우세.

@@ -227,3 +227,80 @@ SW# show storm-control broadcast
 SW# show storm-control unicast
 SW# show monitor session 1
 ```
+
+---
+
+## IOS XE 16.x / 17.x 최신 트렌드
+
+### DHCP Snooping (`IOS XE 16.x+`)
+
+가짜 DHCP 서버를 차단 — Untrusted 포트에서 오는 DHCP Offer/ACK 패킷 차단
+
+```
+! DHCP Snooping 전역 활성화 (IOS XE 16.x+)
+SW(config)# ip dhcp snooping
+SW(config)# ip dhcp snooping vlan 10,20     ! 대상 VLAN 지정
+
+! Uplink 포트(진짜 DHCP 서버 방향)는 Trusted
+SW(config)# interface GigabitEthernet1/0/1
+SW(config-if)# ip dhcp snooping trust       ! DHCP 서버 or Uplink 포트
+
+! 사용자 포트는 Untrusted (기본값) — Offer/ACK 차단
+! Rate Limit — DHCP Discovery 공격 방어
+SW(config-if)# ip dhcp snooping limit rate 15   ! 초당 15패킷 초과 시 err-disable
+```
+
+### Dynamic ARP Inspection (DAI) (`IOS XE 16.x+`)
+
+ARP Spoofing 방어 — DHCP Snooping 바인딩 테이블과 연동하여 위조 ARP 차단
+
+```
+! DAI 활성화 (DHCP Snooping 선행 필요)
+SW(config)# ip arp inspection vlan 10,20
+
+! Uplink 포트는 Trusted
+SW(config)# interface GigabitEthernet1/0/1
+SW(config-if)# ip arp inspection trust
+
+! 확인
+SW# show ip arp inspection vlan 10
+SW# show ip arp inspection statistics
+```
+
+### IP Source Guard (`IOS XE 16.x+`)
+
+DHCP Snooping 바인딩 기반 — 허가된 IP/MAC 조합 외 패킷 차단
+
+```
+! IP Source Guard 활성화 (DHCP Snooping 선행 필요)
+SW(config)# interface GigabitEthernet1/0/5
+SW(config-if)# ip verify source            ! IP만 검증
+SW(config-if)# ip verify source port-security  ! IP + MAC 함께 검증
+
+! 확인
+SW# show ip source binding
+SW# show ip verify source
+```
+
+### 802.1X + MACsec (`IOS XE 17.x+`)
+
+유선 포트 레벨 암호화 — 802.1X 인증 후 MACsec(IEEE 802.1AE)으로 L2 암호화
+
+```
+! MACsec 설정 (IOS XE 17.x — 하드웨어 지원 필요)
+! Key Agreement — MKA (MACsec Key Agreement)
+mka policy MKA_POLICY
+ macsec-cipher-suite gcm-aes-256    ! AES-256-GCM 암호화
+
+interface GigabitEthernet1/0/1
+ authentication port-control auto
+ mka policy MKA_POLICY
+ macsec                             ! MACsec 활성화
+
+SW# show macsec summary             ! MACsec 상태 확인
+SW# show mka sessions               ! MKA 세션 확인
+```
+
+> IOS 15.x Phase 2 자료는 Port Security(MAC 제한), Storm Control, SPAN 위주.  
+> IOS XE 16.x부터 **DHCP Snooping → DAI → IP Source Guard** 3단계 보안 체계가 표준.  
+> IOS XE 17.x에서 MACsec으로 L2 트래픽 암호화까지 가능.

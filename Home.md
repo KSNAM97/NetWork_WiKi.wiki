@@ -14,22 +14,26 @@ CISCO 네트워크 부트캠프 학습 내용을 정리한 위키입니다.
 | [Switch 동작원리](Switch-동작원리) | Flooding, Learning, Forwarding, Filtering, Aging |
 | [VLAN](VLAN) | VLAN 개념, 생성/수정/삭제 |
 | [Switchport Mode](Switchport-Mode) | Access, Trunk, Dynamic 모드 |
-| [Trunk](Trunk) | IEEE 802.1Q, ISL, Native VLAN |
+| [Trunk](Trunk) | IEEE 802.1Q, ISL, Native VLAN, 고급 설정 |
 | [Inter-VLAN](Inter-VLAN) | Sub-interface를 활용한 VLAN 간 라우팅 |
 | [IP Header](IP-Header) | IP Header 구조 및 필드 설명 |
 | [TCP · UDP](TCP-UDP) | 3-way Handshake, TCP/UDP 헤더 |
 | [IPv4 주소](IPv4-Address) | IP 주소 구조, 클래스, 서브넷 |
+| [Static Route](Static-Route) | 정적 라우팅, Default Route |
+| [RIP](RIP) | RIPv1/v2, 인증, Triggered, Route Poison |
+| [NAT & DHCP](NAT-DHCP) | Static/Dynamic NAT, PAT, DHCP 서버·클라이언트 |
+| [NTP & SSH](NTP-SSH) | 시간 동기화, 암호화 원격 접속 |
 
 ### 고급 네트워크 — Router
 
 | 페이지 | 내용 |
 |--------|------|
 | [Frame Relay](Frame-Relay) | WAN 기술, Sub-interface, DLCI |
-| [EIGRP](EIGRP) | EIGRP 설정, 주소 요약, Offset-list, SIA |
-| [OSPF](OSPF) | OSPF 설정, Area, DR/BDR |
+| [EIGRP](EIGRP) | EIGRP 설정, Named Mode (IOS XE 16.x+), BFD, SHA-256 인증 |
+| [OSPF](OSPF) | OSPF 설정, Area, DR/BDR, Fast Hello, TTL Security, SR-TE (IOS XE 17.x) |
 | [경로 필터링](Route-Filtering) | Distribute-list, Prefix-list, Route-map |
 | [Redistribute](Redistribute) | 라우팅 프로토콜 간 재분배 |
-| [ACL](ACL) | Standard / Extended ACL, TCP Intercept |
+| [ACL](ACL) | Standard / Extended / Object-Group ACL, TCP Intercept |
 | [VPN](VPN) | GRE Tunnel, IPsec, DMVPN |
 
 ### 고급 네트워크 — Switch
@@ -40,5 +44,5 @@ CISCO 네트워크 부트캠프 학습 내용을 정리한 위키입니다.
 | [Spanning Tree](Spanning-Tree) | STP, RSTP, MSTP, STP 보호 기술 |
 | [Multi-Layer Switch](Multi-Layer-Switch) | L3 스위치를 이용한 라우팅 |
 | [EtherChannel](EtherChannel) | LACP, PAgP를 이용한 링크 집합 |
-| [Switch 보안](Switch-Security) | Port Security, DHCP Snooping 등 |
-| [Gateway 이중화](Gateway-Redundancy) | HSRP, VRRP, GLBP |
+| [Switch 보안](Switch-Security) | Port Security, Storm Control, SPAN |
+| [Gateway 이중화](Gateway-Redundancy) | HSRP v1/v2, VRRP, GLBP |

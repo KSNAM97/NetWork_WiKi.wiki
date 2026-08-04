@@ -85,7 +85,7 @@ SW(config-if)# switchport trunk native vlan 10
 
 ---
 
-## IOS XE 최신 트렌드 — Trunk 고급 설정
+## IOS XE 16.x / 17.x 트렌드 — Trunk 고급 설정
 
 > 출처: [Cisco IOS XE 17.13 VLAN Trunk Configuration Guide](https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst9300/software/release/17-13/configuration_guide/vlan/b_1713_vlan_9300_cg/configuring_vlan_trunks.html)
 

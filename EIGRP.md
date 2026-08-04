@@ -34,6 +34,32 @@ R1(config-router)# network 150.1.13.1 0.0.0.0
 
 ---
 
+## 부하 분산 (Load Balancing)
+
+### 등가 부하 분산 (Equal-Cost Load Balancing)
+
+- 동일 목적지에 FD(Feasible Distance)가 같은 경로가 여러 개이면 분산
+- 기본 최대 경로: **4개** (IOS 12.2: 최대 6개, IOS 12.4: 최대 16개)
+
+```
+router eigrp 100
+ maximum-paths 8   ! 최대 분산 경로 수 지정
+```
+
+### 비등가 부하 분산 (Unequal-Cost Load Balancing) — EIGRP만 지원
+
+- `variance` 명령어로 Successor FD의 배수 이내의 Feasible Successor 경로도 분산에 포함
+- variance 2 = Successor FD × 2 이하의 FS 경로를 추가 사용
+
+```
+router eigrp 100
+ variance 2   ! FD의 2배 이내 경로를 분산에 포함
+```
+
+> ⚠️ FS 조건(AD < Successor FD)을 만족해야만 Unequal-Cost 분산 대상이 됨
+
+---
+
 ## IOS XE 최신 트렌드 — Named Mode
 
 > IOS XE 16.x 이상에서 권장하는 방식. Wide Metrics, IPv6 동시 지원, VRF Lite 등 신기능은 Named Mode에서만 사용 가능.
@@ -151,6 +177,53 @@ R(config-if)# ip hold-time eigrp 100 15
 
 ---
 
+## DUAL 알고리즘 (Diffusing Update Algorithm)
+
+### EIGRP 3가지 테이블
+
+| 테이블 | 설명 |
+|--------|------|
+| **Neighbor Table** | Hello로 발견된 EIGRP 이웃 라우터 목록 |
+| **Topology Table** | 이웃에게 수신한 모든 네트워크 경로 및 Metric 저장 |
+| **Routing Table** | Topology Table에서 최적 경로(Successor)를 선택해 등록 |
+
+### DUAL 핵심 용어
+
+| 용어 | 설명 |
+|------|------|
+| **FD (Feasible Distance)** | 자신에서 목적지까지의 최적 Metric (Routing Table에 등록되는 값) |
+| **AD / RD (Advertised Distance)** | Next-hop 라우터가 목적지까지 갖는 Metric (이웃이 알려주는 값) |
+| **Successor** | 현재 사용 중인 최적 경로 — FD가 가장 작은 경로 |
+| **Feasible Successor (FS)** | 백업 경로 — **AD < Successor의 FD** 조건 만족 시 등록 |
+
+### DUAL 경로 선출 과정
+
+1. 이웃에게 수신한 모든 경로를 Topology Table에 저장
+2. FD가 가장 작은 경로 → **Successor** (Routing Table 등록)
+3. AD < Successor의 FD 조건 만족 경로 → **Feasible Successor** (Topology Table 대기)
+4. Successor 장애 시 FS가 즉시 Routing Table에 승격 (Query 없이 빠른 수렴)
+5. FS도 없으면 Active 상태로 전환 → Query 전파 시작
+
+```
+! Topology Table 확인 — Successor(P)/Active 상태 및 FD, AD 확인
+R# show ip eigrp topology
+R# show ip eigrp topology all-links   ! FS 조건 미충족 경로도 표시
+```
+
+### EIGRP 5가지 PDU
+
+| PDU | 설명 |
+|-----|------|
+| **Hello** | 이웃 발견 및 유지, Neighbor Table 등록 |
+| **Update** | 라우팅 정보 전달 — 변화 발생 시에만 전송 (부분 업데이트) |
+| **Query** | Successor 장애 + FS 없음 → 이웃에게 대체 경로 문의 |
+| **Reply** | Query에 대한 응답 — 대체 경로 유무 확인 |
+| **Ack** | Update/Query/Reply 수신 확인 (Unicast로 전송) |
+
+> Ack 미수신 시 최대 **16회** 재전송 후 Neighbor 관계 해제
+
+---
+
 ## SIA (Stuck In Active)
 
 EIGRP 경로 장애 시 Query-Reply 과정에서 Reply를 받지 못해 경로 계산이 완료되지 않는 현상
@@ -234,3 +307,112 @@ R# show eigrp address-family ipv4 interfaces
 | `show ip eigrp topology active` | SIA 발생 여부 및 미응답 이웃 파악 |
 | `show ip eigrp interfaces` | 인터페이스별 Hello 타이머 적용 확인 |
 | `show ip route eigrp` | 실제 라우팅 테이블에 반영된 EIGRP 경로 |
+
+---
+
+## IOS XE 16.x / 17.x 최신 트렌드
+
+### EIGRP Named Mode — Wide Metrics (`IOS XE 16.x+`)
+
+Phase 2 자료까지는 Classic Mode(`router eigrp 100`) 방식. IOS XE 16.x부터 Named Mode가 표준으로 전환됨.
+
+| 항목 | Classic Mode (IOS 15.x) | Named Mode (IOS XE 16.x+) |
+|------|------------------------|--------------------------|
+| 설정 진입 | `router eigrp 100` | `router eigrp NAME` |
+| AS 번호 | 직접 입력 | `address-family` 내부에서 지정 |
+| Wide Metrics | 미지원 | **지원** (10Gbps 이상 정확한 Metric 계산) |
+| IPv6 VRF Lite | 불가 | 가능 |
+| 권장 여부 | IOS 15.x까지 | **IOS XE 16.x 이상 권장** |
+
+```
+! IOS XE 16.x Named Mode 설정
+router eigrp CAMPUS                    ! AS 이름 (문자열)
+ !
+ address-family ipv4 unicast autonomous-system 100
+  !
+  af-interface GigabitEthernet0/1
+   hello-interval 5
+   hold-time 15
+  exit-af-interface
+  !
+  topology base
+   redistribute ospf 1 metric 10000 100 255 1 1500
+  exit-af-topology
+  !
+  eigrp router-id 1.1.1.1             ! Router-ID 명시 권장
+  eigrp stub connected summary        ! Stub 설정
+ exit-address-family
+```
+
+```
+! Named Mode 확인 명령어 (IOS XE 16.x+)
+R# show eigrp address-family ipv4 neighbors
+R# show eigrp address-family ipv4 topology
+R# show eigrp address-family ipv4 interfaces detail
+R# show eigrp address-family ipv4 accounting    ! Wide Metrics 확인
+```
+
+### BFD 연동 (`IOS XE 16.x+`)
+
+EIGRP Hello 타이머보다 빠른 링크 장애 감지 (sub-second)
+
+```
+! BFD 활성화 (인터페이스별)
+interface GigabitEthernet0/1
+ bfd interval 300 min_rx 300 multiplier 3   ! 300ms × 3 = 900ms 이내 감지
+
+! EIGRP에 BFD 연동
+router eigrp CAMPUS
+ address-family ipv4 unicast autonomous-system 100
+  af-interface GigabitEthernet0/1
+   bfd                                ! BFD로 이웃 감지
+  exit-af-interface
+```
+
+### Key Chain 기반 인증 (`IOS XE 17.x — Named Mode 권장`)
+
+```
+! Key Chain 정의 (SHA-256 지원 — IOS XE 17.x)
+key chain EIGRP_AUTH
+ key 1
+  key-string EIGRP_SECRET
+  cryptographic-algorithm hmac-sha-256   ! IOS 15.x는 MD5만 지원
+
+! Named Mode에서 인증 적용
+router eigrp CAMPUS
+ address-family ipv4 unicast autonomous-system 100
+  af-interface GigabitEthernet0/1
+   authentication mode hmac-sha-256 EIGRP_AUTH
+  exit-af-interface
+```
+
+> IOS 15.x Phase 2 자료에서는 `ip authentication key-chain eigrp 100 CHAIN` (MD5)만 사용 가능
+
+### Classic Mode MD5 인증 (`IOS 15.x / Phase 2 자료`)
+
+```
+! 1단계: Key Chain 정의
+key chain EIGRP_AUTH
+ key 20110117          ! Key ID
+  key-string CCNA1234  ! 패스워드
+
+! 2단계: 인터페이스에 MD5 인증 적용
+interface serial 1/0
+ ip authentication mode eigrp 100 md5
+ ip authentication key-chain eigrp 100 EIGRP_AUTH
+```
+
+> IOS XE 16.x+ Named Mode에서는 `authentication mode hmac-sha-256` 권장
+
+---
+
+## EIGRP Unicast 전송
+
+기본 EIGRP는 Multicast(224.0.0.10)로 Hello를 전송. `neighbor` 명령으로 특정 라우터에만 Unicast 전송 가능.
+
+```
+router eigrp 100
+ neighbor 13.13.12.2 serial 1/0   ! 해당 IP로만 Unicast 전송 (인터페이스 필수 지정)
+```
+
+> NBMA 환경(Frame-Relay) 또는 Multicast가 지원되지 않는 구간에서 사용

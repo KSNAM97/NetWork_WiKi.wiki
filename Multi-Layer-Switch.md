@@ -159,3 +159,65 @@ MLS# show interface vlan 10
 MLS# show ip interface brief
 MLS# show vtp status
 ```
+
+---
+
+## IOS XE 16.x / 17.x 최신 트렌드
+
+### SDM Template — 포워딩 테이블 최적화 (`IOS XE 16.x+`)
+
+L3 Switch의 하드웨어 TCAM을 IPv4/IPv6/ACL/Multicast 중 어디에 얼마나 할당할지 결정.
+
+```
+! 현재 SDM Template 확인
+SW# show sdm prefer
+!  The current template is "default" template.
+!  The selected template optimizes the resources in the switch to support
+!  this level of features for 8 routers, 1024 VLANs, 8000 unicast routes, ...
+
+! IPv6 라우팅 활성화 시 템플릿 변경 필요
+SW(config)# sdm prefer dual-ipv4-and-ipv6 default   ! IPv4+IPv6 동시 지원
+SW# reload                                           ! 재부팅 필요
+
+! 라우팅 최적화 (대규모 라우팅 테이블 환경)
+SW(config)# sdm prefer routing                       ! 라우팅 TCAM 확대
+```
+
+### IPv6 Inter-VLAN 라우팅 (`IOS XE 16.x+`)
+
+```
+! IPv6 SVI 설정 (IOS XE 16.x+)
+SW(config)# ipv6 unicast-routing
+
+SW(config)# interface vlan 10
+SW(config-if)# ipv6 address 2001:db8:10::1/64
+SW(config-if)# ipv6 nd prefix 2001:db8:10::/64     ! RA 광고
+
+SW(config)# interface vlan 20
+SW(config-if)# ipv6 address 2001:db8:20::1/64
+```
+
+### VLAN ACL (VACL) + VLAN Filter (`IOS XE 16.x+`)
+
+SVI ACL은 라우팅 트래픽만 제어. VACL은 **같은 VLAN 내 스위칭 트래픽도 제어** 가능.
+
+```
+! VACL 설정 (IOS XE 16.x+)
+! 1단계: VLAN Access-map 생성
+vlan access-map VLAN10_FILTER 10
+ match ip address 101             ! ACL 101에 매칭
+ action drop                      ! 차단
+
+vlan access-map VLAN10_FILTER 20
+ action forward                   ! 나머지 허용
+
+! 2단계: VLAN에 적용
+vlan filter VLAN10_FILTER vlan-list 10
+
+! 확인
+SW# show vlan access-map
+SW# show vlan filter
+```
+
+> IOS 15.x Phase 2 자료에서는 SVI에 `ip access-group`만 사용.  
+> IOS XE 16.x VACL은 같은 VLAN 내 PC 간 트래픽도 제어 가능 — 보안 격리에 유효.
