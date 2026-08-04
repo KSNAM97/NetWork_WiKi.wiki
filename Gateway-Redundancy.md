@@ -143,6 +143,34 @@ interface fastethernet 0/1
 
 ---
 
+## HSRP Version 2 (IOS XE 권장)
+
+> 출처: [Cisco IOS XE 17.x HSRP v2 Configuration Guide](https://www.cisco.com/c/en/us/td/docs/routers/ios/config/17-x/ntw-servs/b-network-services/m_fhp-hsrp-v2.html)
+
+### V1 vs V2 차이점
+
+| 항목 | HSRP v1 | HSRP v2 |
+|------|---------|---------|
+| 그룹 번호 범위 | 0 ~ 255 | **0 ~ 4095** |
+| 멀티캐스트 주소 | 224.0.0.2 | **224.0.0.102** |
+| 밀리초 타이머 | 미지원 | **지원** |
+| 가상 MAC | `0000.0c07.acXX` | `0000.0c9f.fXXX` |
+
+### V2 설정
+
+```
+interface fastethernet 0/1
+ standby version 2                      ! HSRP v2 활성화 (인터페이스 단위)
+ standby 1 ip 200.20.2.254
+ standby 1 priority 150
+ standby 1 timer msec 200 msec 700      ! Hello 200ms, Hold 700ms (서브초 빠른 수렴)
+ standby 1 preempt
+```
+
+> ⚠️ `standby version 2`는 인터페이스 단위로 설정. 같은 인터페이스의 모든 그룹에 적용됨
+
+---
+
 ## VRRP (Virtual Router Redundancy Protocol)
 
 HSRP를 표준화한 프로토콜 — 기본 동작 방식은 HSRP와 유사
@@ -225,14 +253,34 @@ R1(config-if)# glbp 1 load-balancing round-robin
 
 ---
 
-## 정보 확인
+## 정보 확인 (검증 명령어)
 
 ```
+! HSRP 그룹 상세 — State(Active/Standby), 가상IP/MAC, 타이머, Priority, Track 상태
 R# show standby
+
+! HSRP 요약 — 인터페이스별 그룹 번호, Priority, State, Active/Standby 주소 한눈에 확인
 R# show standby brief
+
+! VRRP 상세 — Master/Backup State, 가상IP/MAC, Priority, Preempt 설정 확인
 R# show vrrp
+
+! VRRP 요약 — 그룹별 상태 빠르게 확인
 R# show vrrp brief
+
+! GLBP 상세 — AVG/AVF 역할, 가상IP, 로드밸런싱 방식 확인
 R# show glbp
+
+! GLBP 요약
 R# show glbp brief
+
+! Track 객체 상태 — Up/Down, 변경 횟수, 연결된 HSRP/VRRP 그룹 확인
 R# show track
 ```
+
+| 명령어 | 주로 확인하는 것 |
+|--------|----------------|
+| `show standby brief` | Active/Standby 역할 분배 현황 |
+| `show standby` | Track 적용 후 Priority 감소 여부 확인 |
+| `show track` | WAN 장애 감지 여부 (Up→Down 전환) |
+| `show vrrp brief` | Master/Backup 역할, Preempt 활성 여부 |

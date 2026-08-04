@@ -85,9 +85,71 @@ SW(config-if)# switchport trunk native vlan 10
 
 ---
 
-## 정보 확인
+## IOS XE 최신 트렌드 — Trunk 고급 설정
+
+> 출처: [Cisco IOS XE 17.13 VLAN Trunk Configuration Guide](https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst9300/software/release/17-13/configuration_guide/vlan/b_1713_vlan_9300_cg/configuring_vlan_trunks.html)
+
+### Allowed VLAN 정밀 제어
+
+기본 Trunk는 VLAN 1~1005 모두 허용 → 불필요한 VLAN 트래픽 차단 권장
 
 ```
-Switch# show interface trunk
-Switch# show interface fa0/24 trunk
+! VLAN 전체 허용 후 필요한 것만 추가 (덮어쓰지 않아 안전)
+SW(config-if)# switchport trunk allowed vlan 10,20,30
+
+! 기존 허용 목록에 추가
+SW(config-if)# switchport trunk allowed vlan add 40,50
+
+! 허용 목록에서 특정 VLAN 제거
+SW(config-if)# switchport trunk allowed vlan remove 5-10,12
+
+! 현재 허용 목록 확인
+SW# show interface fa0/24 trunk
 ```
+
+### DTP 비활성화 (보안 권장)
+
+DTP(Dynamic Trunking Protocol) 자동 협상을 차단하여 스위치 스푸핑 공격 방어
+
+```
+SW(config-if)# switchport mode trunk
+SW(config-if)# switchport nonegotiate    ! DTP 프레임 전송 중단 — 비시스코 장비 연결 시에도 필요
+```
+
+### VLAN 1 최소화 (STP 보안)
+
+Native VLAN 1은 기본값이라 VLAN Hopping 공격 대상 → 미사용 트렁크에서 제거
+
+```
+SW(config-if)# switchport trunk allowed vlan remove 1    ! VLAN 1 트래픽 차단
+SW(config-if)# switchport trunk native vlan 999          ! 미사용 VLAN을 Native로 지정
+```
+
+### VTP Pruning (대역폭 최적화)
+
+불필요한 Trunk에 멀티캐스트·브로드캐스트가 전달되지 않도록 자동 가지치기
+
+```
+SW(config)# vtp pruning    ! VTP Server에서 활성화하면 도메인 전체 적용
+```
+
+---
+
+## 정보 확인 (검증 명령어)
+
+```
+! Trunk 포트 목록, Encapsulation, Native VLAN, 허용 VLAN 목록 확인
+SW# show interface trunk
+
+! 특정 포트의 Trunk 상세 — 허용/Active/Forwarding VLAN 구분하여 확인
+SW# show interface fa0/24 trunk
+
+! DTP 협상 상태 확인 — Mode, Encapsulation, Status 확인
+SW# show dtp interface fa0/24
+```
+
+| 명령어 | 주로 확인하는 것 |
+|--------|----------------|
+| `show interface trunk` | Trunk 포트 전체 목록 및 허용 VLAN |
+| `show interface X trunk` | 해당 포트의 Active/Forwarding VLAN 필터링 결과 |
+| `show dtp interface X` | DTP 비활성화(`nonegotiate`) 적용 여부 |

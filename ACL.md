@@ -158,6 +158,50 @@ R# show time-range
 
 ---
 
+## IOS XE 최신 트렌드 — Object-Group ACL
+
+> 출처: [Cisco IOS XE 17.x Object Groups for ACLs](https://www.cisco.com/c/en/us/td/docs/routers/ios/config/17-x/sec-vpn/b-security-vpn/m_sec_zbf_ogacl-xe.html)  
+> 개별 ACE 대신 그룹으로 관리 → 설정 간소화, NVRAM 절약, 가독성 향상
+
+### Network Object Group (IP 주소 그룹화)
+
+```
+! 서버 그룹 정의
+object-group network SERVERS
+ host 10.10.10.1                     ! 단일 호스트
+ host 10.10.10.2
+ 192.168.20.0 255.255.255.0          ! 서브넷 범위
+
+! 클라이언트 그룹 정의
+object-group network CLIENTS
+ 192.168.10.0 255.255.255.0
+```
+
+### Service Object Group (포트 그룹화)
+
+```
+! 웹 서비스 포트 그룹 정의
+object-group service WEB_PORTS
+ tcp destination eq 80               ! HTTP
+ tcp destination eq 443              ! HTTPS
+```
+
+### Object-Group 기반 ACL 적용
+
+```
+ip access-list extended ALLOW_WEB
+ ! CLIENTS 그룹에서 SERVERS 그룹으로의 WEB_PORTS 트래픽 허용
+ permit tcp object-group CLIENTS object-group SERVERS object-group WEB_PORTS
+ deny ip any any log
+
+interface GigabitEthernet 0/1
+ ip access-group ALLOW_WEB in
+```
+
+> 기존 방식 대비: CLIENTS(1개 네트워크) × SERVERS(3개 호스트) × WEB_PORTS(2개 포트) = 6줄 → **1줄**로 축약
+
+---
+
 ## TCP Intercept
 
 SYN Flooding(DoS 공격) 방어 기능
@@ -176,10 +220,32 @@ R1(config)# ip tcp intercept mode [intercept | watch]
 
 ---
 
-## 정보 확인
+## 정보 확인 (검증 명령어)
 
 ```
+! 모든 ACL 항목 + 각 항목별 매칭된 패킷 수 — 0이면 트래픽이 통과하지 않은 것
 R# show access-lists
+
+! IP ACL만 필터링 — show access-lists와 동일하나 non-IP ACL 제외
 R# show ip access-lists
-R# show interface fa0/0        ← 적용된 ACL 확인
+
+! 인터페이스에 어떤 ACL이 적용됐는지 (in/out 방향 포함)
+R# show interface fa0/0
+
+! 인터페이스별 ACL 적용 현황 요약 — 모든 인터페이스를 한번에 확인
+R# show ip interface brief | include ACL
+R# show ip interface fa0/0     ← Inbound/Outbound access list 항목 확인
+
+! Time-range 현재 상태 확인 — Active/Inactive 여부
+R# show time-range
+
+! Object-group 내용 확인 (IOS XE)
+R# show object-group
 ```
+
+| 명령어 | 주로 확인하는 것 |
+|--------|----------------|
+| `show access-lists` | 각 ACE별 hit 횟수 — 차단/허용 확인 |
+| `show ip interface fa0/0` | 해당 포트에 ACL이 in/out 방향으로 적용됐는지 |
+| `show time-range` | 시간 기반 ACL의 현재 active/inactive 상태 |
+| `show object-group` | Object-Group에 포함된 IP/포트 목록 확인 |
