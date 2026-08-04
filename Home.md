@@ -1,6 +1,6 @@
 # 네트워크 위키
 
-CISCO 네트워크 학습 내용을 정리한 위키입니다.
+CISCO 네트워크 부트캠프 학습 내용을 정리한 위키입니다.
 
 ---
 
@@ -42,4 +42,3 @@ CISCO 네트워크 학습 내용을 정리한 위키입니다.
 | [EtherChannel](EtherChannel) | LACP, PAgP를 이용한 링크 집합 |
 | [Switch 보안](Switch-Security) | Port Security, DHCP Snooping 등 |
 | [Gateway 이중화](Gateway-Redundancy) | HSRP, VRRP, GLBP |
-
