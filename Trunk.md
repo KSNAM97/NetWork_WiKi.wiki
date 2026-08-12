@@ -85,66 +85,11 @@ SW(config-if)# switchport trunk native vlan 10
 
 ---
 
-## IOS XE 16.x / 17.x 트렌드 — Trunk 고급 설정
-
-> 출처: [Cisco IOS XE 17.13 VLAN Trunk Configuration Guide](https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst9300/software/release/17-13/configuration_guide/vlan/b_1713_vlan_9300_cg/configuring_vlan_trunks.html)
-
-### Allowed VLAN 정밀 제어
-
-기본 Trunk는 VLAN 1~1005 모두 허용 → 불필요한 VLAN 트래픽 차단 권장
+## 정보 확인
 
 ```
-! VLAN 전체 허용 후 필요한 것만 추가 (덮어쓰지 않아 안전)
-SW(config-if)# switchport trunk allowed vlan 10,20,30
-
-! 기존 허용 목록에 추가
-SW(config-if)# switchport trunk allowed vlan add 40,50
-
-! 허용 목록에서 특정 VLAN 제거
-SW(config-if)# switchport trunk allowed vlan remove 5-10,12
-
-! 현재 허용 목록 확인
-SW# show interface fa0/24 trunk
-```
-
-### DTP 비활성화 (보안 권장)
-
-DTP(Dynamic Trunking Protocol) 자동 협상을 차단하여 스위치 스푸핑 공격 방어
-
-```
-SW(config-if)# switchport mode trunk
-SW(config-if)# switchport nonegotiate    ! DTP 프레임 전송 중단 — 비시스코 장비 연결 시에도 필요
-```
-
-### VLAN 1 최소화 (STP 보안)
-
-Native VLAN 1은 기본값이라 VLAN Hopping 공격 대상 → 미사용 트렁크에서 제거
-
-```
-SW(config-if)# switchport trunk allowed vlan remove 1    ! VLAN 1 트래픽 차단
-SW(config-if)# switchport trunk native vlan 999          ! 미사용 VLAN을 Native로 지정
-```
-
-### VTP Pruning (대역폭 최적화)
-
-불필요한 Trunk에 멀티캐스트·브로드캐스트가 전달되지 않도록 자동 가지치기
-
-```
-SW(config)# vtp pruning    ! VTP Server에서 활성화하면 도메인 전체 적용
-```
-
----
-
-## 정보 확인 (검증 명령어)
-
-```
-! Trunk 포트 목록, Encapsulation, Native VLAN, 허용 VLAN 목록 확인
 SW# show interface trunk
-
-! 특정 포트의 Trunk 상세 — 허용/Active/Forwarding VLAN 구분하여 확인
 SW# show interface fa0/24 trunk
-
-! DTP 협상 상태 확인 — Mode, Encapsulation, Status 확인
 SW# show dtp interface fa0/24
 ```
 
@@ -160,7 +105,7 @@ SW# show dtp interface fa0/24
 
 ### Trunk 기본 동작 변화 (`IOS XE 16.x+`)
 
-IOS XE 16.x Catalyst 9000 시리즈에서는 **GigabitEthernet/TenGigabitEthernet** 포트가 기본값으로 변경되고, Trunk 협상 방식도 일부 달라짐
+Catalyst 9000은 ISL 미지원 — `switchport trunk encapsulation dot1q` 명령어 없음. GigabitEthernet이 기본 포트.
 
 ```
 ! IOS 15.x — FastEthernet 위주, encapsulation 명시 필요
@@ -168,41 +113,32 @@ interface FastEthernet0/24
  switchport trunk encapsulation dot1q
  switchport mode trunk
 
-! IOS XE 16.x+ Catalyst 9000 — GigabitEthernet, encapsulation 명시 불필요 (dot1q 고정)
+! IOS XE 16.x+ Catalyst 9000 — encapsulation 불필요 (dot1q 고정)
 interface GigabitEthernet1/0/24
  switchport mode trunk
+ switchport nonegotiate             ! DTP 협상 중단 — VLAN Hopping 방어 (보안 권장)
+ switchport trunk native vlan 999   ! VLAN 1 회피
+ switchport trunk allowed vlan 10,20,30
 ```
 
-> Catalyst 9000 시리즈는 ISL을 지원하지 않으므로 `switchport trunk encapsulation dot1q` 명령어 자체가 없음
-
-### DTP 자동 비활성화 권장 (`IOS XE 16.x+`)
-
-IOS XE 16.x 보안 가이드라인에서 DTP 자동 협상 비활성화를 기본 정책으로 권장
+### Allowed VLAN 제어
 
 ```
-! 모든 Trunk 포트에 nonegotiate 적용 (IOS XE 보안 권장)
-interface GigabitEthernet1/0/24
- switchport mode trunk
- switchport nonegotiate          ! DTP 협상 중단 — VLAN Hopping 방어
- switchport trunk native vlan 999   ! Native VLAN 변경 (VLAN 1 회피)
- switchport trunk allowed vlan 10,20,30   ! 필요한 VLAN만 명시 허용
+SW(config-if)# switchport trunk allowed vlan 10,20,30
+SW(config-if)# switchport trunk allowed vlan add 40,50
+SW(config-if)# switchport trunk allowed vlan remove 5-10,12
+SW(config)# vtp pruning    ! 불필요한 VLAN 트래픽 자동 차단 (VTP Server에서 활성화)
 ```
 
 ### QinQ (802.1ad) — Double Tagging (`IOS XE 17.x`)
 
-서비스 프로바이더 환경에서 고객 VLAN 태그 위에 Provider 태그를 추가하는 이중 태깅
+서비스 프로바이더 환경에서 고객 VLAN 태그 위에 Provider 태그를 추가.
 
 ```
-! IOS XE 17.x — QinQ Tunnel 설정
 interface GigabitEthernet1/0/1
- switchport access vlan 100        ! 고객 VLAN
- switchport mode dot1q-tunnel      ! QinQ 터널 모드
- l2protocol-tunnel cdp             ! L2 프로토콜 터널링
-
-! Provider VLAN 설정 (Uplink)
-interface GigabitEthernet1/0/24
- switchport mode trunk
- switchport trunk allowed vlan 100
+ switchport access vlan 100
+ switchport mode dot1q-tunnel
+ l2protocol-tunnel cdp
 ```
 
 | 버전 | Trunk 특이사항 |

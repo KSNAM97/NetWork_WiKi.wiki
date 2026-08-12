@@ -161,15 +161,6 @@ SW(config-if)# spanning-tree guard loop
 
 ---
 
-## Fast 명령어
-
-```
-SW(config-if)# spanning-tree portfast          ← Access 포트에서 즉시 Forwarding
-SW(config)# spanning-tree portfast default     ← 모든 Access 포트에 PortFast 적용
-```
-
----
-
 ## 정보 확인
 
 ```

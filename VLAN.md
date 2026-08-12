@@ -86,20 +86,11 @@ SW1(config-vlan)# name AWS
 
 ## IOS XE 16.x / 17.x 최신 트렌드
 
-### VLAN 설정 방식 — 변화 없음, 확인 명령어 강화 (`IOS XE 16.x+`)
+### VLAN 확인 명령어 강화 (`IOS XE 16.x+`)
 
-기본 VLAN 생성/삭제 문법은 IOS 15.x와 동일. IOS XE 16.x부터 **출력 포맷 개선** 및 **VLAN 필터링** 강화.
+기본 VLAN 생성/삭제 문법은 IOS 15.x와 동일. IOS XE 16.x부터 확인 명령어에 필터링 옵션 추가.
 
 ```
-! 기본 VLAN 설정 (IOS 15.x와 동일)
-SW(config)# vlan 10
-SW(config-vlan)# name SALES
-
-! IOS XE 16.x+ — 범위 지정 일괄 생성
-SW(config)# vlan 10,20,30           ! 개별 지정
-SW(config)# vlan 100-110            ! 범위 지정
-
-! 확인 — IOS XE 16.x+에서 필터링 옵션 추가
 SW# show vlan brief
 SW# show vlan id 10                 ! 특정 VLAN만 확인
 SW# show vlan name SALES            ! VLAN 이름으로 검색
