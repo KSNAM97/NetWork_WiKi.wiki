@@ -5,37 +5,37 @@
 ---
 
 **기초 네트워크**
-- [Hub · Switch · Router](Hub-Switch-Router)
-- [Switch 동작원리](Switch-동작원리)
-- [VLAN](VLAN)
-- [Switchport Mode](Switchport-Mode)
-- [Trunk](Trunk)
-- [Inter-VLAN](Inter-VLAN)
-- [IP Header](IP-Header)
-- [TCP · UDP](TCP-UDP)
-- [IPv4 주소](IPv4-Address)
-- [Static Route](Static-Route)
-- [RIP](RIP)
-- [NAT & DHCP](NAT-DHCP)
-- [NTP & SSH](NTP-SSH)
+- 1. [Hub · Switch · Router](Hub-Switch-Router)
+- 2. [Switch 동작원리](Switch-동작원리)
+- 3. [VLAN](VLAN)
+- 4. [Switchport Mode](Switchport-Mode)
+- 5. [Trunk](Trunk)
+- 6. [Inter-VLAN](Inter-VLAN)
+- 7. [IP Header](IP-Header)
+- 8. [TCP · UDP](TCP-UDP)
+- 9. [IPv4 주소](IPv4-Address)
+- 10. [Static Route](Static-Route)
+- 11. [RIP](RIP)
+- 12. [NAT & DHCP](NAT-DHCP)
+- 13. [NTP & SSH](NTP-SSH)
 
 ---
 
 **고급 — Router**
-- [Frame Relay](Frame-Relay)
-- [EIGRP](EIGRP)
-- [OSPF](OSPF)
-- [경로 필터링](Route-Filtering)
-- [Redistribute](Redistribute)
-- [ACL](ACL)
-- [VPN](VPN)
+- 14. [Frame Relay](Frame-Relay)
+- 15. [EIGRP](EIGRP)
+- 16. [OSPF](OSPF)
+- 17. [경로 필터링](Route-Filtering)
+- 18. [Redistribute](Redistribute)
+- 19. [ACL](ACL)
+- 20. [VPN](VPN)
 
 ---
 
 **고급 — Switch**
-- [VTP](VTP)
-- [Spanning Tree](Spanning-Tree)
-- [Multi-Layer Switch](Multi-Layer-Switch)
-- [EtherChannel](EtherChannel)
-- [Switch 보안](Switch-Security)
-- [Gateway 이중화](Gateway-Redundancy)
+- 21. [VTP](VTP)
+- 22. [Spanning Tree](Spanning-Tree)
+- 23. [Multi-Layer Switch](Multi-Layer-Switch)
+- 24. [EtherChannel](EtherChannel)
+- 25. [Switch 보안](Switch-Security)
+- 26. [Gateway 이중화](Gateway-Redundancy)

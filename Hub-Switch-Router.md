@@ -1,5 +1,67 @@
 # Hub · Switch · Router
 
+## 네트워크란
+
+- **사회적 관점**: 공통 목적을 가진 그룹 (클럽, 동호회, Cafe 등)
+- **IT 관점**: 효율적인 통신을 위해 장비들을 연결한 구조 (사무실, 빌딩, PC방 등)
+- 네트워크가 확대될수록 효율적인 데이터 전송을 위한 **Protocol(규약)**이 필요
+
+### Encapsulation (캡슐화)
+
+데이터만으로는 목적지를 알 수 없으므로, 데이터에 **Source/Destination Address를 추가**하는 과정
+
+---
+
+## LAN vs WAN
+
+| 구분 | LAN (Local Area Network) | WAN (Wide Area Network) |
+|------|--------------------------|-------------------------|
+| 범위 | 자신이 속한 동일 네트워크 | 자신이 속하지 않은 외부 네트워크 |
+| 대표 장비 | NIC(랜카드), Switch, TP Cable | Router |
+| 대표 Protocol | **Ethernet** (IEEE 표준) | **IP** (IANA 관리) |
+| 주소 체계 | MAC Address (16진수 48bit) | IP Address (10진수 32bit) |
+
+### Ethernet 속도
+
+| 규격 | 속도 |
+|------|------|
+| Ethernet | 10 Mbps |
+| FastEthernet | 100 Mbps |
+| GigabitEthernet | 1,000 Mbps |
+
+### MAC Address 구조
+
+```
+예: 00-E0-4C-B0-C4-81
+    └──┬──┘ └──┬──┘
+      OUI     일련번호
+  (IEEE 임대)  (제조사 부여)
+```
+
+---
+
+## Layer별 데이터 단위 및 주소
+
+| Layer | 대표 장비 | 주소 | 데이터 단위 | 역할 |
+|-------|----------|------|------------|------|
+| L4 (Transport) | - | Port number (16bit) | **Segment** | 서비스 식별 |
+| L3 (Network) | Router | IP Address (32bit) | **Packet** | 원격 네트워크 통신 |
+| L2 (Data Link) | Switch | MAC Address (48bit) | **Frame** | 동일 네트워크 통신 |
+
+### 주요 L4 서비스 포트
+
+| Protocol | 서비스 | Port |
+|----------|--------|------|
+| TCP | HTTP | 80 |
+| TCP | FTP (데이터/제어) | 20 / 21 |
+| TCP | Telnet | 23 |
+| TCP | SSH | 22 |
+| UDP | DNS | 53 |
+| UDP | DHCP (서버/클라이언트) | 67 / 68 |
+| UDP | TFTP | 69 |
+
+---
+
 ## Hub
 
 - **Layer 1** 대표 장비
