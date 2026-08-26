@@ -17,25 +17,26 @@
 - 10. [Static Route](Static-Route)
 - 11. [RIP](RIP)
 - 12. [NAT & DHCP](NAT-DHCP)
-- 13. [NTP & SSH](NTP-SSH)
+- 13. [Router 기본](Router-Basic)
+- 14. [NTP & SSH](NTP-SSH)
 
 ---
 
 **고급 — Router**
-- 14. [Frame Relay](Frame-Relay)
-- 15. [EIGRP](EIGRP)
-- 16. [OSPF](OSPF)
-- 17. [경로 필터링](Route-Filtering)
-- 18. [Redistribute](Redistribute)
-- 19. [ACL](ACL)
-- 20. [VPN](VPN)
+- 15. [Frame Relay](Frame-Relay)
+- 16. [EIGRP](EIGRP)
+- 17. [OSPF](OSPF)
+- 18. [경로 필터링](Route-Filtering)
+- 19. [Redistribute](Redistribute)
+- 20. [ACL](ACL)
+- 21. [VPN](VPN)
 
 ---
 
 **고급 — Switch**
-- 21. [VTP](VTP)
-- 22. [Spanning Tree](Spanning-Tree)
-- 23. [Multi-Layer Switch](Multi-Layer-Switch)
-- 24. [EtherChannel](EtherChannel)
-- 25. [Switch 보안](Switch-Security)
-- 26. [Gateway 이중화](Gateway-Redundancy)
+- 22. [VTP](VTP)
+- 23. [Spanning Tree](Spanning-Tree)
+- 24. [Multi-Layer Switch](Multi-Layer-Switch)
+- 25. [EtherChannel](EtherChannel)
+- 26. [Switch 보안](Switch-Security)
+- 27. [Gateway 이중화](Gateway-Redundancy)
