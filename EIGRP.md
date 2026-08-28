@@ -1,5 +1,43 @@
 # EIGRP (Enhanced Interior Gateway Routing Protocol)
 
+## 목차
+
+- [사전 설정 (Pre-config)](#사전-설정-pre-config)
+- [기본 설정](#기본-설정)
+  - [설정 예시](#설정-예시)
+- [부하 분산 (Load Balancing)](#부하-분산-load-balancing)
+  - [등가 부하 분산 (Equal-Cost Load Balancing)](#등가-부하-분산-equal-cost-load-balancing)
+  - [비등가 부하 분산 (Unequal-Cost Load Balancing) — EIGRP만 지원](#비등가-부하-분산-unequal-cost-load-balancing-eigrp만-지원)
+- [IOS XE 최신 트렌드 — Named Mode](#ios-xe-최신-트렌드-named-mode)
+  - [Classic Mode vs Named Mode](#classic-mode-vs-named-mode)
+  - [Named Mode 설정](#named-mode-설정)
+  - [Named Mode 확인](#named-mode-확인)
+- [정보 확인](#정보-확인)
+- [주소 요약 (Summary)](#주소-요약-summary)
+  - [Default Route 배포](#default-route-배포)
+- [Offset-list](#offset-list)
+- [Hello / Hold Interval](#hello-hold-interval)
+- [DUAL 알고리즘 (Diffusing Update Algorithm)](#dual-알고리즘-diffusing-update-algorithm)
+  - [EIGRP 3가지 테이블](#eigrp-3가지-테이블)
+  - [DUAL 핵심 용어](#dual-핵심-용어)
+  - [DUAL 경로 선출 과정](#dual-경로-선출-과정)
+  - [EIGRP 5가지 PDU](#eigrp-5가지-pdu)
+- [SIA (Stuck In Active)](#sia-stuck-in-active)
+  - [EIGRP 경로 상태](#eigrp-경로-상태)
+  - [SIA 발생 과정](#sia-발생-과정)
+  - [SIA 원인](#sia-원인)
+  - [SIA 해결 방법](#sia-해결-방법)
+- [CIDR & 자동 요약](#cidr-자동-요약)
+- [정보 확인 (검증 명령어)](#정보-확인-검증-명령어)
+- [IOS XE 16.x / 17.x 최신 트렌드](#ios-xe-16x-17x-최신-트렌드)
+  - [EIGRP Named Mode — Wide Metrics (`IOS XE 16.x+`)](#eigrp-named-mode-wide-metrics-ios-xe-16x)
+  - [BFD 연동 (`IOS XE 16.x+`)](#bfd-연동-ios-xe-16x)
+  - [Key Chain 기반 인증 (`IOS XE 17.x — Named Mode 권장`)](#key-chain-기반-인증-ios-xe-17x-named-mode-권장)
+  - [Classic Mode MD5 인증 (`IOS 15.x / Phase 2 자료`)](#classic-mode-md5-인증-ios-15x-phase-2-자료)
+- [EIGRP Unicast 전송](#eigrp-unicast-전송)
+
+---
+
 - CISCO 전용 고급 Distance Vector 라우팅 프로토콜
 - Protocol 번호: **88**
 - AD (Administrative Distance): Internal **90**, External **170**

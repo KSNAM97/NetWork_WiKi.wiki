@@ -1,5 +1,33 @@
 # Spanning Tree Protocol (STP)
 
+## 목차
+
+- [기본 개념](#기본-개념)
+- [STP 포트 상태 (IEEE 802.1D)](#stp-포트-상태-ieee-8021d)
+  - [장애 시나리오별 수렴 시간](#장애-시나리오별-수렴-시간)
+- [Root Bridge 선출](#root-bridge-선출)
+  - [선출 기준](#선출-기준)
+  - [Root Bridge 설정](#root-bridge-설정)
+- [포트 역할](#포트-역할)
+- [Cost (경로 비용)](#cost-경로-비용)
+  - [Cost 조정](#cost-조정)
+  - [Port Priority 조정](#port-priority-조정)
+- [PVST+ (Per-VLAN Spanning Tree)](#pvst-per-vlan-spanning-tree)
+- [RSTP (IEEE 802.1W — Rapid PVST+)](#rstp-ieee-8021w-rapid-pvst)
+  - [RSTP 포트 상태](#rstp-포트-상태)
+- [MSTP (IEEE 802.1S — Multiple Spanning Tree)](#mstp-ieee-8021s-multiple-spanning-tree)
+- [STP 보호 기술](#stp-보호-기술)
+  - [PortFast](#portfast)
+  - [BPDU Guard](#bpdu-guard)
+  - [Root Guard](#root-guard)
+  - [Loop Guard](#loop-guard)
+- [정보 확인](#정보-확인)
+- [IOS XE 16.x / 17.x 최신 트렌드](#ios-xe-16x-17x-최신-트렌드)
+  - [RSTP (802.1w) — IOS XE 기본값 (`IOS XE 16.x+`)](#rstp-8021w-ios-xe-기본값-ios-xe-16x)
+  - [STP 보호 기술 (`IOS XE 16.x+`)](#stp-보호-기술-ios-xe-16x)
+
+---
+
 스위치 네트워크에서 **루프(Loop)를 방지**하기 위한 프로토콜
 
 ---

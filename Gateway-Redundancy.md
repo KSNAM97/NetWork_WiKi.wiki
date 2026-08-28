@@ -1,5 +1,36 @@
 # Gateway 이중화
 
+## 목차
+
+- [FHRP (First Hop Redundancy Protocol)](#fhrp-first-hop-redundancy-protocol)
+- [사전 설정 (Pre-config) — 실습 토폴로지](#사전-설정-pre-config-실습-토폴로지)
+  - [기본 장비 설정](#기본-장비-설정)
+  - [기본 연결 확인](#기본-연결-확인)
+  - [공중망 라우팅 (HSRP는 EIGRP, VRRP는 OSPF로 실습)](#공중망-라우팅-hsrp는-eigrp-vrrp는-ospf로-실습)
+- [HSRP (Hot Standby Router Protocol)](#hsrp-hot-standby-router-protocol)
+  - [동작 원리](#동작-원리)
+  - [기본 설정](#기본-설정)
+  - [Preempt (선점권)](#preempt-선점권)
+  - [Interface Tracking (WAN 구간 장애 감지)](#interface-tracking-wan-구간-장애-감지)
+  - [확인](#확인)
+- [HSRP 이중화 + 로드밸런싱 (Dual Group)](#hsrp-이중화-로드밸런싱-dual-group)
+- [HSRP Version 2 (IOS XE 권장)](#hsrp-version-2-ios-xe-권장)
+  - [V1 vs V2 차이점](#v1-vs-v2-차이점)
+  - [V2 설정](#v2-설정)
+- [VRRP (Virtual Router Redundancy Protocol)](#vrrp-virtual-router-redundancy-protocol)
+  - [기본 설정](#기본-설정-1)
+  - [Track을 이용한 WAN 장애 감지](#track을-이용한-wan-장애-감지)
+  - [확인](#확인-1)
+- [GLBP (Gateway Load Balancing Protocol)](#glbp-gateway-load-balancing-protocol)
+  - [GLBP 로드밸런싱 방식](#glbp-로드밸런싱-방식)
+- [정보 확인 (검증 명령어)](#정보-확인-검증-명령어)
+- [IOS XE 16.x / 17.x 최신 트렌드](#ios-xe-16x-17x-최신-트렌드)
+  - [HSRP v2 + BFD 연동 (`IOS XE 16.x+`)](#hsrp-v2-bfd-연동-ios-xe-16x)
+  - [VRRP v3 (IPv4 + IPv6 통합) (`IOS XE 16.x+`)](#vrrp-v3-ipv4-ipv6-통합-ios-xe-16x)
+  - [Enhanced Object Tracking (`IOS XE 16.x+`)](#enhanced-object-tracking-ios-xe-16x)
+
+---
+
 기본 게이트웨이의 장애 시 자동으로 다른 라우터가 역할을 승계하는 기술
 
 ---

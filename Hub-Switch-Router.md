@@ -1,5 +1,26 @@
 # Hub · Switch · Router
 
+## 목차
+
+- [네트워크란](#네트워크란)
+  - [Encapsulation (캡슐화)](#encapsulation-캡슐화)
+- [LAN vs WAN](#lan-vs-wan)
+  - [Ethernet 속도](#ethernet-속도)
+  - [MAC Address 구조](#mac-address-구조)
+- [Layer별 데이터 단위 및 주소](#layer별-데이터-단위-및-주소)
+  - [주요 L4 서비스 포트](#주요-l4-서비스-포트)
+- [Hub](#hub)
+- [Switch](#switch)
+- [Router](#router)
+  - [예시: 같은 네트워크는 Switch, 다른 네트워크는 Router](#예시-같은-네트워크는-switch-다른-네트워크는-router)
+- [장비 비교](#장비-비교)
+- [IOS XE 16.x / 17.x 관점](#ios-xe-16x-17x-관점)
+  - [Switch — ASIC 기반 하드웨어 포워딩 (`IOS XE 16.x+`)](#switch-asic-기반-하드웨어-포워딩-ios-xe-16x)
+  - [Switch 진단 명령어 변화 (`IOS XE 16.x+`)](#switch-진단-명령어-변화-ios-xe-16x)
+  - [Router — Cisco IOS XE 17.x](#router-cisco-ios-xe-17x)
+
+---
+
 ## 네트워크란
 
 - **사회적 관점**: 공통 목적을 가진 그룹 (클럽, 동호회, Cafe 등)

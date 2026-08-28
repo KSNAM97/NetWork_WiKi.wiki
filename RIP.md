@@ -1,5 +1,31 @@
 # RIP (Routing Information Protocol)
 
+## 목차
+
+- [RIPv1 vs RIPv2](#ripv1-vs-ripv2)
+- [사전 설정 (Pre-config) — 실습 토폴로지](#사전-설정-pre-config-실습-토폴로지)
+- [RIPv1 설정](#ripv1-설정)
+  - [RIPv1 설정 예시](#ripv1-설정-예시)
+  - [debug ip rip로 본 RIPv1 업데이트 (Classful)](#debug-ip-rip로-본-ripv1-업데이트-classful)
+- [RIPv2 설정](#ripv2-설정)
+  - [RIPv2 설정 예시](#ripv2-설정-예시)
+  - [debug ip rip로 본 auto-summary 유무 차이](#debug-ip-rip로-본-auto-summary-유무-차이)
+- [Loop 방지 메커니즘](#loop-방지-메커니즘)
+  - [Split-Horizon](#split-horizon)
+  - [등가 부하 분산 (Equal-Cost Load Balancing)](#등가-부하-분산-equal-cost-load-balancing)
+- [RIP 타이머](#rip-타이머)
+- [Route Poison & Poison Reverse (루프 방지)](#route-poison-poison-reverse-루프-방지)
+- [RIPv2 인증 (MD5)](#ripv2-인증-md5)
+  - [인증 확인](#인증-확인)
+- [RIP Triggered (변화 시에만 업데이트)](#rip-triggered-변화-시에만-업데이트)
+- [RIPv2 Unicast 전송](#ripv2-unicast-전송)
+- [정보 확인 (검증 명령어)](#정보-확인-검증-명령어)
+- [IOS XE 16.x / 17.x 관점에서의 RIP](#ios-xe-16x-17x-관점에서의-rip)
+  - [RIP의 현재 위치](#rip의-현재-위치)
+  - [IOS XE 16.x에서의 RIP 명령어 변화 (없음)](#ios-xe-16x에서의-rip-명령어-변화-없음)
+
+---
+
 - Distance Vector 라우팅 프로토콜
 - Protocol 번호: **UDP 520**
 - AD (Administrative Distance): **120**

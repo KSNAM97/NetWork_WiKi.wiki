@@ -1,5 +1,23 @@
 # Static Route (정적 라우팅)
 
+## 목차
+
+- [특징](#특징)
+- [설정 방법](#설정-방법)
+- [실습 예시](#실습-예시)
+  - [사전 설정 (Pre-config) — 인터페이스 IP 할당](#사전-설정-pre-config-인터페이스-ip-할당)
+  - [Next-hop IP 방식](#next-hop-ip-방식)
+  - [출구 인터페이스 방식](#출구-인터페이스-방식)
+- [라우팅 테이블 확인](#라우팅-테이블-확인)
+  - [인터페이스 방식 라우팅 테이블](#인터페이스-방식-라우팅-테이블)
+- [Default Route](#default-route)
+- [정보 확인](#정보-확인)
+- [IOS XE 16.x / 17.x 최신 트렌드](#ios-xe-16x-17x-최신-트렌드)
+  - [IP SLA 기반 Floating Static Route (`IOS XE 16.x+`)](#ip-sla-기반-floating-static-route-ios-xe-16x)
+  - [IPv6 Static Route (`IOS XE 16.x+`)](#ipv6-static-route-ios-xe-16x)
+
+---
+
 관리자가 목적지 네트워크까지의 경로를 직접 입력하는 방식
 
 ---

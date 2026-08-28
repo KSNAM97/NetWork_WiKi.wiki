@@ -1,5 +1,25 @@
 # Trunk
 
+## 목차
+
+- [개념](#개념)
+- [Trunk 방식](#trunk-방식)
+- [설정](#설정)
+  - [IEEE 802.1Q](#ieee-8021q)
+  - [ISL](#isl)
+  - [2950 이하 (ISL 미지원)](#2950-이하-isl-미지원)
+- [IEEE 802.1Q Tagging](#ieee-8021q-tagging)
+- [Native VLAN](#native-vlan)
+  - [Native VLAN 변경](#native-vlan-변경)
+- [정보 확인](#정보-확인)
+- [Allowed VLAN 설정 (`switchport trunk allowed vlan`)](#allowed-vlan-설정-switchport-trunk-allowed-vlan)
+- [IOS XE 16.x / 17.x 최신 트렌드](#ios-xe-16x-17x-최신-트렌드)
+  - [Trunk 기본 동작 변화 (`IOS XE 16.x+`)](#trunk-기본-동작-변화-ios-xe-16x)
+  - [Allowed VLAN 제어](#allowed-vlan-제어)
+  - [QinQ (802.1ad) — Double Tagging (`IOS XE 17.x`)](#qinq-8021ad-double-tagging-ios-xe-17x)
+
+---
+
 ## 개념
 
 - Switch 간 연결 시 Access Mode는 VLAN 수만큼 링크가 필요 → 비효율적

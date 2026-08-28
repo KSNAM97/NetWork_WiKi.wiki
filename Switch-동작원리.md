@@ -1,5 +1,51 @@
 # Switch 동작원리
 
+## 목차
+
+- [Flooding](#flooding)
+- [Learning](#learning)
+- [Forwarding](#forwarding)
+- [Filtering](#filtering)
+- [Aging](#aging)
+  - [예시: MAC Address Table 학습 과정](#예시-mac-address-table-학습-과정)
+- [MAC Address Table 흐름](#mac-address-table-흐름)
+  - [확인 명령어](#확인-명령어)
+- [Hub / Switch / Router 비교](#hub-switch-router-비교)
+- [VLAN (Virtual LAN)](#vlan-virtual-lan)
+  - [VLAN ID 범위](#vlan-id-범위)
+- [VLAN 생성 / 수정 / 삭제](#vlan-생성-수정-삭제)
+  - [예시 출력](#예시-출력)
+- [Switchport Mode](#switchport-mode)
+  - [Access Mode](#access-mode)
+  - [Trunk Mode](#trunk-mode)
+  - [Dynamic Mode (DTP — Dynamic Trunking Protocol)](#dynamic-mode-dtp-dynamic-trunking-protocol)
+- [Access Mode 설정 예시](#access-mode-설정-예시)
+- [Range Command](#range-command)
+- [Trunk](#trunk)
+  - [Trunk 설정](#trunk-설정)
+  - [Dot1q vs ISL](#dot1q-vs-isl)
+  - [IEEE 802.1Q Tagging (4Byte 확장)](#ieee-8021q-tagging-4byte-확장)
+- [Trunk Allowed VLAN](#trunk-allowed-vlan)
+- [Router-on-a-Stick (Sub-Interface)](#router-on-a-stick-sub-interface)
+- [VTP (VLAN Trunking Protocol)](#vtp-vlan-trunking-protocol)
+  - [VTP 동작 요건](#vtp-동작-요건)
+  - [VTP Mode](#vtp-mode)
+  - [VTP 설정](#vtp-설정)
+  - [VTP 메시지 유형](#vtp-메시지-유형)
+- [STP (Spanning-Tree Protocol) — IEEE 802.1D / PVST](#stp-spanning-tree-protocol-ieee-8021d-pvst)
+  - [Loop 발생 문제](#loop-발생-문제)
+  - [BPDU (Bridge Protocol Data Unit)](#bpdu-bridge-protocol-data-unit)
+  - [Root Bridge 선출](#root-bridge-선출)
+  - [Port 역할](#port-역할)
+  - [STP 포트 상태 전이](#stp-포트-상태-전이)
+  - [STP 설정 (Priority로 Root Bridge 지정)](#stp-설정-priority로-root-bridge-지정)
+- [IOS XE 16.x / 17.x 최신 트렌드](#ios-xe-16x-17x-최신-트렌드)
+  - [MAC Address Table 개선 (`IOS XE 16.x+`)](#mac-address-table-개선-ios-xe-16x)
+  - [VLAN 관련 IOS XE 변경사항](#vlan-관련-ios-xe-변경사항)
+  - [PVST+ → Rapid-PVST+ 전환 (`IOS XE 16.x 기본`)](#pvst-rapid-pvst-전환-ios-xe-16x-기본)
+
+---
+
 스위치는 프레임을 수신할 때 5가지 동작을 수행한다.
 
 ---

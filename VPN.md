@@ -1,5 +1,32 @@
 # VPN (Virtual Private Network)
 
+## 목차
+
+- [GRE Tunnel](#gre-tunnel)
+- [IPsec](#ipsec)
+  - [주요 구성 요소](#주요-구성-요소)
+  - [설정 예시](#설정-예시)
+  - [사전 설정 (Pre-config) — 실습 토폴로지](#사전-설정-pre-config-실습-토폴로지)
+- [GRE over IPsec](#gre-over-ipsec)
+- [DMVPN (Dynamic Multipoint VPN)](#dmvpn-dynamic-multipoint-vpn)
+  - [주요 구성 요소](#주요-구성-요소-1)
+  - [Hub 설정](#hub-설정)
+  - [Spoke 설정](#spoke-설정)
+- [VPN 종류 비교](#vpn-종류-비교)
+- [정보 확인](#정보-확인)
+- [CBAC (Context-Based Access Control)](#cbac-context-based-access-control)
+  - [사전 개념](#사전-개념)
+  - [CBAC 동작 방식](#cbac-동작-방식)
+  - [경고(Alert) / 감사(Audit)](#경고alert-감사audit)
+  - [세션 생성 확인 예시](#세션-생성-확인-예시)
+- [IPsec 이중화 (HSRP 연동)](#ipsec-이중화-hsrp-연동)
+- [IOS XE 16.x / 17.x 최신 트렌드](#ios-xe-16x-17x-최신-트렌드)
+  - [IKEv2 (`IOS XE 15.2+ / 16.x 표준화`)](#ikev2-ios-xe-152-16x-표준화)
+  - [FlexVPN (`IOS XE 16.x — DMVPN 차세대`)](#flexvpn-ios-xe-16x-dmvpn-차세대)
+  - [AES-GCM 암호화 (`IOS XE 16.x+`)](#aes-gcm-암호화-ios-xe-16x)
+
+---
+
 공용 네트워크(인터넷)를 통해 **암호화된 전용 통신 채널**을 구성하는 기술
 
 ---

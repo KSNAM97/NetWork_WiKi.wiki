@@ -1,5 +1,24 @@
 # Frame Relay
 
+## 목차
+
+  - [장단점](#장단점)
+- [주요 개념](#주요-개념)
+- [LMI 타입](#lmi-타입)
+  - [PVC 상태](#pvc-상태)
+- [FRSW (Frame Relay Switch) 설정](#frsw-frame-relay-switch-설정)
+- [주 Interface (Main Interface) 설정](#주-interface-main-interface-설정)
+- [Sub-interface 방식](#sub-interface-방식)
+  - [Point-to-Point (P2P)](#point-to-point-p2p)
+  - [Multipoint](#multipoint)
+  - [예제: 한 인터페이스에서 Multipoint + P2P 혼합 구성](#예제-한-인터페이스에서-multipoint-p2p-혼합-구성)
+- [Multipoint의 두 가지 구성 — Full-mesh vs Hub-and-Spoke](#multipoint의-두-가지-구성-full-mesh-vs-hub-and-spoke)
+- [Split-horizon 문제](#split-horizon-문제)
+- [정보 확인](#정보-확인)
+- [IOS XE 16.x 관점](#ios-xe-16x-관점)
+
+---
+
 - WAN 구간에서 사용되는 패킷 교환 기술
 - **DLCI (Data Link Connection Identifier)**: Frame Relay에서 VC(Virtual Circuit)를 식별하는 번호
 - **LMI (Local Management Interface)**: Router와 Frame Relay 스위치 간 상태 정보 교환 프로토콜

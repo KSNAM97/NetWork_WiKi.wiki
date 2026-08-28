@@ -1,5 +1,29 @@
 # EtherChannel
 
+## 목차
+
+- [개념](#개념)
+- [협상 프로토콜](#협상-프로토콜)
+  - [PAgP (Port Aggregation Protocol)](#pagp-port-aggregation-protocol)
+  - [LACP (Link Aggregation Control Protocol)](#lacp-link-aggregation-control-protocol)
+  - [On Mode](#on-mode)
+- [L2 EtherChannel 설정](#l2-etherchannel-설정)
+  - [설정 방법](#설정-방법)
+  - [Port-channel에 Trunk 적용](#port-channel에-trunk-적용)
+  - [실습 구성 예시 (SW1-SW2-SW3)](#실습-구성-예시-sw1-sw2-sw3)
+  - [확인](#확인)
+- [L3 EtherChannel 설정](#l3-etherchannel-설정)
+  - [L3 EtherChannel 확인](#l3-etherchannel-확인)
+- [로드 밸런싱](#로드-밸런싱)
+- [EtherChannel 구성 요구 사항](#etherchannel-구성-요구-사항)
+- [정보 확인](#정보-확인)
+- [IOS XE 16.x / 17.x 최신 트렌드](#ios-xe-16x-17x-최신-트렌드)
+  - [LACP 고급 옵션 (`IOS XE 16.x+`)](#lacp-고급-옵션-ios-xe-16x)
+  - [EtherChannel Load Balancing 방식 (`IOS XE 16.x+`)](#etherchannel-load-balancing-방식-ios-xe-16x)
+  - [L3 EtherChannel (`IOS XE 16.x+`)](#l3-etherchannel-ios-xe-16x)
+
+---
+
 여러 물리적 링크를 **하나의 논리적 링크**로 묶어 대역폭 확장 및 이중화를 제공
 
 ---

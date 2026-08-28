@@ -1,5 +1,27 @@
 # IPv4 주소
 
+## 목차
+
+- [개요](#개요)
+- [IP 주소 클래스](#ip-주소-클래스)
+  - [사설 IP 범위](#사설-ip-범위)
+- [서브넷 마스크](#서브넷-마스크)
+  - [CIDR 표기](#cidr-표기)
+- [Wildcard Mask](#wildcard-mask)
+  - [Subnet Mask와의 차이점](#subnet-mask와의-차이점)
+  - [변환 예시](#변환-예시)
+  - [예제: 172.168.0.0/24 ~ 172.168.3.0/24 범위를 Wildcard Mask로 지정](#예제-1721680024-1721683024-범위를-wildcard-mask로-지정)
+- [VLSM (Variable Length Subnet Masking)](#vlsm-variable-length-subnet-masking)
+  - [예제: R1 - R2 - R3 구간에 192.168.1.0/24 할당](#예제-r1---r2---r3-구간에-1921681024-할당)
+  - [예제: R1-R2-R3-R4 4개 라우터 구간에 211.241.20.0/24 할당 (심화)](#예제-r1-r2-r3-r4-4개-라우터-구간에-21124120024-할당-심화)
+- [주소 요약 (Summary)](#주소-요약-summary)
+- [IOS XE 16.x / 17.x 관점](#ios-xe-16x-17x-관점)
+  - [IPv4 주소 설정 — 인터페이스 문법 변화 없음](#ipv4-주소-설정-인터페이스-문법-변화-없음)
+  - [IPv4/IPv6 듀얼스택 (`IOS XE 16.x+`)](#ipv4ipv6-듀얼스택-ios-xe-16x)
+  - [IPAM 연동 — IP 주소 관리 자동화 (`IOS XE 17.x`)](#ipam-연동-ip-주소-관리-자동화-ios-xe-17x)
+
+---
+
 ## 개요
 
 - IP Header에 포함된 주소

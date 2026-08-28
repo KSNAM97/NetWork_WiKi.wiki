@@ -1,5 +1,22 @@
 # IP Header
 
+## 목차
+
+- [IP Header 구조](#ip-header-구조)
+- [주요 필드 상세](#주요-필드-상세)
+  - [Type-Of-Service (ToS)](#type-of-service-tos)
+  - [Flag (3bit)](#flag-3bit)
+  - [Protocol 번호](#protocol-번호)
+- [MTU와 단편화](#mtu와-단편화)
+- [ARP (Address Resolution Protocol)](#arp-address-resolution-protocol)
+- [통신 흐름 예시 (PC → Web Server)](#통신-흐름-예시-pc-web-server)
+- [IOS XE 16.x / 17.x 관점](#ios-xe-16x-17x-관점)
+  - [IPv6 기본 헤더 비교 (참고)](#ipv6-기본-헤더-비교-참고)
+  - [IOS XE에서 MTU/단편화 확인](#ios-xe에서-mtu단편화-확인)
+  - [DSCP / QoS 마킹 (IOS XE 17.x)](#dscp-qos-마킹-ios-xe-17x)
+
+---
+
 Layer 3 Protocol. Local → Remote 네트워크 통신 시 사용.
 
 ---

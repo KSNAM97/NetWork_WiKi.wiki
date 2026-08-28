@@ -1,5 +1,24 @@
 # VTP (VLAN Trunking Protocol)
 
+## 목차
+
+- [VTP 사용 조건](#vtp-사용-조건)
+- [VTP 모드](#vtp-모드)
+  - [Extended VLAN과 VTP mode](#extended-vlan과-vtp-mode)
+- [기본 설정](#기본-설정)
+- [VTP Revision 번호](#vtp-revision-번호)
+  - [Revision 번호 초기화](#revision-번호-초기화)
+- [VTP 광고 메시지 종류](#vtp-광고-메시지-종류)
+  - [혼합 모드(Server-Client-Transparent-Client) 구성 예시](#혼합-모드server-client-transparent-client-구성-예시)
+- [VTP Pruning](#vtp-pruning)
+- [설정 예시](#설정-예시)
+  - [실습 예시: 여러 Server가 VLAN을 나눠서 생성](#실습-예시-여러-server가-vlan을-나눠서-생성)
+- [정보 확인](#정보-확인)
+- [IOS XE 16.x / 17.x 최신 트렌드](#ios-xe-16x-17x-최신-트렌드)
+  - [VTP Version 3 (`IOS XE 16.x+`)](#vtp-version-3-ios-xe-16x)
+
+---
+
 - CISCO 전용 프로토콜
 - Trunk 링크를 통해 **VLAN 정보를 자동으로 공유**하는 프로토콜
 - VLAN 설정을 한 곳(Server)에서 관리하여 일관성 유지

@@ -1,5 +1,29 @@
 # Redistribute (재분배)
 
+## 목차
+
+- [사전 설정 (Pre-config)](#사전-설정-pre-config)
+- [개념](#개념)
+- [기본 설정](#기본-설정)
+  - [EIGRP → OSPF 재분배](#eigrp-ospf-재분배)
+  - [OSPF → EIGRP 재분배](#ospf-eigrp-재분배)
+  - [OSPF ↔ RIPv2 재분배](#ospf-ripv2-재분배)
+  - [Connected 네트워크 재분배](#connected-네트워크-재분배)
+  - [Static 경로 재분배](#static-경로-재분배)
+- [Route-map을 활용한 필터링 재분배](#route-map을-활용한-필터링-재분배)
+- [Metric 설정](#metric-설정)
+  - [Default Metric 설정](#default-metric-설정)
+  - [재분배 시 직접 Metric 지정](#재분배-시-직접-metric-지정)
+- [양방향 재분배 시 루프 주의](#양방향-재분배-시-루프-주의)
+- [정보 확인](#정보-확인)
+- [IOS XE 16.x / 17.x 최신 트렌드](#ios-xe-16x-17x-최신-트렌드)
+  - [Prefix-list 기반 재분배 필터링 (`IOS 15.x / Phase 2 자료`)](#prefix-list-기반-재분배-필터링-ios-15x-phase-2-자료)
+  - [OSPF → EIGRP Named Mode 재분배 (`IOS XE 16.x+`)](#ospf-eigrp-named-mode-재분배-ios-xe-16x)
+  - [태그(Tag) 기반 재분배 루프 방지 (`IOS XE 16.x+`)](#태그tag-기반-재분배-루프-방지-ios-xe-16x)
+  - [BGP 연동 재분배 (`IOS XE 16.x+ — 엔터프라이즈 환경`)](#bgp-연동-재분배-ios-xe-16x-엔터프라이즈-환경)
+
+---
+
 서로 다른 라우팅 프로토콜 간에 라우팅 정보를 교환하는 기능
 
 ---
