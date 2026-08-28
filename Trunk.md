@@ -2,21 +2,21 @@
 
 ## 목차
 
-- [개념](#개념)
-- [Trunk 방식](#trunk-방식)
-- [설정](#설정)
-  - [IEEE 802.1Q](#ieee-8021q)
-  - [ISL](#isl)
-  - [2950 이하 (ISL 미지원)](#2950-이하-isl-미지원)
-- [IEEE 802.1Q Tagging](#ieee-8021q-tagging)
-- [Native VLAN](#native-vlan)
-  - [Native VLAN 변경](#native-vlan-변경)
-- [정보 확인](#정보-확인)
-- [Allowed VLAN 설정 (`switchport trunk allowed vlan`)](#allowed-vlan-설정-switchport-trunk-allowed-vlan)
-- [IOS XE 16.x / 17.x 최신 트렌드](#ios-xe-16x-17x-최신-트렌드)
-  - [Trunk 기본 동작 변화 (`IOS XE 16.x+`)](#trunk-기본-동작-변화-ios-xe-16x)
-  - [Allowed VLAN 제어](#allowed-vlan-제어)
-  - [QinQ (802.1ad) — Double Tagging (`IOS XE 17.x`)](#qinq-8021ad-double-tagging-ios-xe-17x)
+1. [개념](#개념)
+2. [Trunk 방식](#trunk-방식)
+3. [설정](#설정)
+   3-1. [IEEE 802.1Q](#ieee-8021q)
+   3-2. [ISL](#isl)
+   3-3. [2950 이하 (ISL 미지원)](#2950-이하-isl-미지원)
+4. [IEEE 802.1Q Tagging](#ieee-8021q-tagging)
+5. [Native VLAN](#native-vlan)
+   5-1. [Native VLAN 변경](#native-vlan-변경)
+6. [정보 확인](#정보-확인)
+7. [Allowed VLAN 설정 (`switchport trunk allowed vlan`)](#allowed-vlan-설정-switchport-trunk-allowed-vlan)
+8. [IOS XE 16.x / 17.x 최신 트렌드](#ios-xe-16x-17x-최신-트렌드)
+   8-1. [Trunk 기본 동작 변화 (`IOS XE 16.x+`)](#trunk-기본-동작-변화-ios-xe-16x)
+   8-2. [Allowed VLAN 제어](#allowed-vlan-제어)
+   8-3. [QinQ (802.1ad) — Double Tagging (`IOS XE 17.x`)](#qinq-8021ad-double-tagging-ios-xe-17x)
 
 ---
 

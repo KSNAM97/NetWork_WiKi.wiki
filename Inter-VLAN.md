@@ -2,13 +2,13 @@
 
 ## 목차
 
-- [방법 1: Sub-interface (Router on a Stick)](#방법-1-sub-interface-router-on-a-stick)
-  - [Router 설정](#router-설정)
-  - [Switch 설정 (Router 연결 포트를 Trunk로)](#switch-설정-router-연결-포트를-trunk로)
-  - [확인](#확인)
-- [방법 2: 물리적 Interface 분리](#방법-2-물리적-interface-분리)
-- [IOS XE 16.x / 17.x 최신 트렌드](#ios-xe-16x-17x-최신-트렌드)
-  - [SVI (Switched Virtual Interface) 방식 — 권장 (`IOS XE 16.x+`)](#svi-switched-virtual-interface-방식-권장-ios-xe-16x)
+1. [방법 1: Sub-interface (Router on a Stick)](#방법-1-sub-interface-router-on-a-stick)
+   1-1. [Router 설정](#router-설정)
+   1-2. [Switch 설정 (Router 연결 포트를 Trunk로)](#switch-설정-router-연결-포트를-trunk로)
+   1-3. [확인](#확인)
+2. [방법 2: 물리적 Interface 분리](#방법-2-물리적-interface-분리)
+3. [IOS XE 16.x / 17.x 최신 트렌드](#ios-xe-16x-17x-최신-트렌드)
+   3-1. [SVI (Switched Virtual Interface) 방식 — 권장 (`IOS XE 16.x+`)](#svi-switched-virtual-interface-방식-권장-ios-xe-16x)
 
 ---
 
