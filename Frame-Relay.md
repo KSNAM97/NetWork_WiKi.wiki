@@ -2,16 +2,16 @@
 
 ## 목차
 
-   0-1. [장단점](#장단점)
+   - 0-1. [장단점](#장단점)
 1. [주요 개념](#주요-개념)
 2. [LMI 타입](#lmi-타입)
-   2-1. [PVC 상태](#pvc-상태)
+   - 2-1. [PVC 상태](#pvc-상태)
 3. [FRSW (Frame Relay Switch) 설정](#frsw-frame-relay-switch-설정)
 4. [주 Interface (Main Interface) 설정](#주-interface-main-interface-설정)
 5. [Sub-interface 방식](#sub-interface-방식)
-   5-1. [Point-to-Point (P2P)](#point-to-point-p2p)
-   5-2. [Multipoint](#multipoint)
-   5-3. [예제: 한 인터페이스에서 Multipoint + P2P 혼합 구성](#예제-한-인터페이스에서-multipoint-p2p-혼합-구성)
+   - 5-1. [Point-to-Point (P2P)](#point-to-point-p2p)
+   - 5-2. [Multipoint](#multipoint)
+   - 5-3. [예제: 한 인터페이스에서 Multipoint + P2P 혼합 구성](#예제-한-인터페이스에서-multipoint-p2p-혼합-구성)
 6. [Multipoint의 두 가지 구성 — Full-mesh vs Hub-and-Spoke](#multipoint의-두-가지-구성-full-mesh-vs-hub-and-spoke)
 7. [Split-horizon 문제](#split-horizon-문제)
 8. [정보 확인](#정보-확인)

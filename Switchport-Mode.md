@@ -5,12 +5,12 @@
 1. [Access Mode](#access-mode)
 2. [Trunk Mode](#trunk-mode)
 3. [Dynamic Mode (DTP)](#dynamic-mode-dtp)
-   3-1. [Dynamic 모드 협상 결과](#dynamic-모드-협상-결과)
+   - 3-1. [Dynamic 모드 협상 결과](#dynamic-모드-협상-결과)
 4. [Range Command](#range-command)
 5. [정보 확인](#정보-확인)
 6. [IOS XE 16.x / 17.x 최신 트렌드](#ios-xe-16x-17x-최신-트렌드)
-   6-1. [인터페이스 범위 설정 강화 (`IOS XE 16.x+`)](#인터페이스-범위-설정-강화-ios-xe-16x)
-   6-2. [802.1X 기반 Dynamic VLAN 할당 (`IOS XE 16.x+`)](#8021x-기반-dynamic-vlan-할당-ios-xe-16x)
+   - 6-1. [인터페이스 범위 설정 강화 (`IOS XE 16.x+`)](#인터페이스-범위-설정-강화-ios-xe-16x)
+   - 6-2. [802.1X 기반 Dynamic VLAN 할당 (`IOS XE 16.x+`)](#8021x-기반-dynamic-vlan-할당-ios-xe-16x)
 
 ---
 

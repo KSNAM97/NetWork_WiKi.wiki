@@ -4,18 +4,18 @@
 
 1. [VTP 사용 조건](#vtp-사용-조건)
 2. [VTP 모드](#vtp-모드)
-   2-1. [Extended VLAN과 VTP mode](#extended-vlan과-vtp-mode)
+   - 2-1. [Extended VLAN과 VTP mode](#extended-vlan과-vtp-mode)
 3. [기본 설정](#기본-설정)
 4. [VTP Revision 번호](#vtp-revision-번호)
-   4-1. [Revision 번호 초기화](#revision-번호-초기화)
+   - 4-1. [Revision 번호 초기화](#revision-번호-초기화)
 5. [VTP 광고 메시지 종류](#vtp-광고-메시지-종류)
-   5-1. [혼합 모드(Server-Client-Transparent-Client) 구성 예시](#혼합-모드server-client-transparent-client-구성-예시)
+   - 5-1. [혼합 모드(Server-Client-Transparent-Client) 구성 예시](#혼합-모드server-client-transparent-client-구성-예시)
 6. [VTP Pruning](#vtp-pruning)
 7. [설정 예시](#설정-예시)
-   7-1. [실습 예시: 여러 Server가 VLAN을 나눠서 생성](#실습-예시-여러-server가-vlan을-나눠서-생성)
+   - 7-1. [실습 예시: 여러 Server가 VLAN을 나눠서 생성](#실습-예시-여러-server가-vlan을-나눠서-생성)
 8. [정보 확인](#정보-확인)
 9. [IOS XE 16.x / 17.x 최신 트렌드](#ios-xe-16x-17x-최신-트렌드)
-   9-1. [VTP Version 3 (`IOS XE 16.x+`)](#vtp-version-3-ios-xe-16x)
+   - 9-1. [VTP Version 3 (`IOS XE 16.x+`)](#vtp-version-3-ios-xe-16x)
 
 ---
 

@@ -3,13 +3,13 @@
 ## 목차
 
 1. [TCP (Transmission Control Protocol)](#tcp-transmission-control-protocol)
-   1-1. [3-way Handshake](#3-way-handshake)
+   - 1-1. [3-way Handshake](#3-way-handshake)
 2. [UDP (User Datagram Protocol)](#udp-user-datagram-protocol)
 3. [헤더 비교](#헤더-비교)
 4. [패킷 흐름 예시](#패킷-흐름-예시)
 5. [IOS XE 16.x / 17.x 관점](#ios-xe-16x-17x-관점)
-   5-1. [TCP 세션 추적 — NBAR2 (`IOS XE 16.x+`)](#tcp-세션-추적-nbar2-ios-xe-16x)
-   5-2. [QUIC (UDP 443) 인식 (`IOS XE 17.x`)](#quic-udp-443-인식-ios-xe-17x)
+   - 5-1. [TCP 세션 추적 — NBAR2 (`IOS XE 16.x+`)](#tcp-세션-추적-nbar2-ios-xe-16x)
+   - 5-2. [QUIC (UDP 443) 인식 (`IOS XE 17.x`)](#quic-udp-443-인식-ios-xe-17x)
 
 ---
 

@@ -5,16 +5,16 @@
 1. [특징](#특징)
 2. [설정 방법](#설정-방법)
 3. [실습 예시](#실습-예시)
-   3-1. [사전 설정 (Pre-config) — 인터페이스 IP 할당](#사전-설정-pre-config-인터페이스-ip-할당)
-   3-2. [Next-hop IP 방식](#next-hop-ip-방식)
-   3-3. [출구 인터페이스 방식](#출구-인터페이스-방식)
+   - 3-1. [사전 설정 (Pre-config) — 인터페이스 IP 할당](#사전-설정-pre-config-인터페이스-ip-할당)
+   - 3-2. [Next-hop IP 방식](#next-hop-ip-방식)
+   - 3-3. [출구 인터페이스 방식](#출구-인터페이스-방식)
 4. [라우팅 테이블 확인](#라우팅-테이블-확인)
-   4-1. [인터페이스 방식 라우팅 테이블](#인터페이스-방식-라우팅-테이블)
+   - 4-1. [인터페이스 방식 라우팅 테이블](#인터페이스-방식-라우팅-테이블)
 5. [Default Route](#default-route)
 6. [정보 확인](#정보-확인)
 7. [IOS XE 16.x / 17.x 최신 트렌드](#ios-xe-16x-17x-최신-트렌드)
-   7-1. [IP SLA 기반 Floating Static Route (`IOS XE 16.x+`)](#ip-sla-기반-floating-static-route-ios-xe-16x)
-   7-2. [IPv6 Static Route (`IOS XE 16.x+`)](#ipv6-static-route-ios-xe-16x)
+   - 7-1. [IP SLA 기반 Floating Static Route (`IOS XE 16.x+`)](#ip-sla-기반-floating-static-route-ios-xe-16x)
+   - 7-2. [IPv6 Static Route (`IOS XE 16.x+`)](#ipv6-static-route-ios-xe-16x)
 
 ---
 
