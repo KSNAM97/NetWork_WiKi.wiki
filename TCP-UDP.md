@@ -44,6 +44,16 @@ Client                          Server
 | 헤더 크기 | 20byte (최소) | 8byte |
 | 오버헤드 | 높음 | 낮음 |
 
+> 예: 사내 서버에 SSH(22)만 허용하고 Telnet(23)은 차단해야 하는 보안 요구사항이 있는 경우
+
+```
+Router(config)# access-list 110 deny tcp any any eq 23
+Router(config)# access-list 110 permit tcp any any eq 22
+Router(config)# access-list 110 permit ip any any
+Router(config)# interface GigabitEthernet0/1
+Router(config-if)# ip access-group 110 in
+```
+
 ---
 
 ## 패킷 흐름 예시

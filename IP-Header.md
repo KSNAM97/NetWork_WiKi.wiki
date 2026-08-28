@@ -50,6 +50,16 @@ Layer 3 Protocol. Local → Remote 네트워크 통신 시 사용.
 | EIGRP | 88 |
 | OSPF | 89 |
 
+> 예: 인터페이스에서 OSPF(89) 트래픽만 허용하고 EIGRP(88)는 차단해야 하는 경우
+
+```
+Router(config)# access-list 100 deny eigrp any any
+Router(config)# access-list 100 permit ospf any any
+Router(config)# access-list 100 permit ip any any
+Router(config)# interface GigabitEthernet0/1
+Router(config-if)# ip access-group 100 in
+```
+
 ---
 
 ## MTU와 단편화
