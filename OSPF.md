@@ -63,6 +63,10 @@
 
 OSPF 실습을 위한 기본 토폴로지 — R1~R5 5대의 라우터로 구성되며, R1-R2-R3는 Frame-Relay 멀티포인트(13.13.9.0/24, Area 0)로 연결되고 R1-R3는 별도 P2P 서브인터페이스(13.13.10.0/24)로도 연결된다. 모든 LAN 인터페이스는 `bandwidth 100000`(100Mbps)으로 통일해 Cost 계산 기준을 맞춘다.
 
+![OSPF Topology 1](images/OSPF-Topology-1.png)
+
+![OSPF Topology 2](images/OSPF-Topology-2.png)
+
 - R1: Lo0 13.13.1.1/24, Fa0/0 150.1.13.1/24(R4 방향), Fa0/1 13.13.11.1/24, S1/0.123(F-R Multipoint) 13.13.9.1/24, S1/1(F-R) 13.13.10.1/24(R3 방향)
 - R2: Lo0 13.13.2.2/24, Fa0/1 13.13.12.2/24, S1/0.123(F-R Multipoint, description "OSPF Area 0") 13.13.9.2/24
 - R3: Lo0 13.13.3.3/24, Fa0/0 150.3.13.3/24(R5 방향), Fa0/1 13.13.13.3/24, S1/0.123(F-R Multipoint) 13.13.9.3/24, S1/1(F-R) 13.13.10.3/24(R1 방향)

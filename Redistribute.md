@@ -38,6 +38,8 @@ Redistribute 실습을 위한 기본 토폴로지 — R1~R5 5대의 라우터로
 - **R4 (RIP 도메인)**: Lo0 13.13.4.4/24, Lo150 150.100.1.254/24, Lo10(10.1.0-3.4/24), Lo172(172.16.4-7.4/24), Lo192(192.168.8-11.4/24), Lo199(199.171.1-16.4/24 다중 secondary), Fa0/0 150.1.13.4/24(R1 방향), Fa0/1 13.13.14.4/24 — `router rip` / `version 2` / 각 대역 `network` / `no auto-summary`
 - **R5 (EIGRP 100 도메인)**: Lo0 13.13.5.5/24, Lo4 4.1.1.5/24, Lo128(128.28.2.5, 128.128.1.5), Lo198(198.198.x.5, 198.2.x.5, 198.1.1.5/30 다중 secondary), Fa0/0 150.3.13.5/24(R3 방향), Fa0/1 13.13.15.5/24 — `router eigrp 100` / `passive-interface default` + `no passive-interface fastethernet 0/0` / 각 대역 `network` / `no auto-summary`
 
+![Redistribute Topology](images/Redistribute-Topology.png)
+
 공통 초기화(`no ip domain-lookup`, `enable secret cisco`, `line con/vty password cisco`)는 모든 라우터에 적용된다.
 
 ```

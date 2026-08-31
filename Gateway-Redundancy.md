@@ -37,6 +37,8 @@
 
 ## FHRP (First Hop Redundancy Protocol)
 
+![Gateway 이중화 Topology](images/Gateway-Redundancy-Topology.png)
+
 | 프로토콜 | 표준 | 가상 MAC | Hello/Dead | 특징 |
 |----------|------|---------|-----------|------|
 | **HSRP** | CISCO | `0000.0c07.acXX` | 3초/10초 | 가장 많이 사용 |

@@ -37,6 +37,8 @@
 
 공통 초기화(`no ip domain-lookup`, `enable secret cisco`, `line con/vty password cisco`)는 모든 라우터에 적용된다.
 
+![경로 필터링 Topology](images/Route-Filtering-Topology.png)
+
 ```
 ! R4 — 필터링 대상 Loopback 대역 (10/172.16/192.168/199.171)
 interface loopback 150
